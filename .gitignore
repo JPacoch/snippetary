@@ -3,6 +3,7 @@ node_modules/
 
 # Frontend build outputs
 dist/
+dist-site/
 dist-ssr/
 *.tsbuildinfo
 

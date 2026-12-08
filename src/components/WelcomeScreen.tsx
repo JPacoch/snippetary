@@ -82,7 +82,7 @@ export function WelcomeScreen() {
         </h1>
         <p className="text-[13px] text-[var(--text-secondary)] max-w-[360px] mb-8 leading-relaxed">
           {isBrandNew
-            ? "A quiet, local-first home for your code snippets, multi-file fragments, and Markdown notes."
+            ? "A quiet, local-first home for your code snippets, multi-file fragments and Markdown notes."
             : "Pick a snippet from the list or jump right into something new."}
         </p>
 
@@ -141,7 +141,7 @@ export function WelcomeScreen() {
             <span>Command Palette</span>
             <span className="kbd-cap">Ctrl K</span>
           </button>
-          <span className="opacity-30">·</span>
+          <span className="opacity-30">/</span>
           <button
             type="button"
             onClick={() => void importLibrary()}
@@ -150,7 +150,7 @@ export function WelcomeScreen() {
             <Upload size={12} strokeWidth={1.5} />
             <span>Import JSON</span>
           </button>
-          <span className="opacity-30">·</span>
+          <span className="opacity-30">/</span>
           <button
             type="button"
             onClick={() => setShortcutsModalOpen(true)}

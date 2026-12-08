@@ -17,7 +17,8 @@
 </p>
 
 <p align="center">
-  Free, open source, and 100% offline. No accounts, no subscriptions, no cloud lock-in.
+  Free, open source and 100% offline. No accounts, no subscriptions, no cloud lock-in.<br />
+  <a href="https://snippetary.jakubpacocha.com">snippetary.jakubpacocha.com</a> / <a href="https://github.com/JPacoch/snippetary/releases/latest">Download Latest Release</a>
 </p>
 
 ---
@@ -27,10 +28,9 @@
 Most snippet managers either feel like sluggish Electron apps stuffed with toolbars, or lock your personal knowledge behind paid cloud sync. **Snippetary** takes the opposite path: a tiny native **Tauri v2** desktop binary backed by local **SQLite FTS5**, wrapped in a calm, distraction-free 3-pane interface built for speed and craft.
 
 - **Multi-fragment snippets:** Group related files inside one snippet (`Component.tsx`, `styles.css`, `README.md`) across 38 syntax languages with **CodeMirror 6**.
-- **Dynamic extension sync:** Switching a fragment's language (in the editor, new tabs, or Quick Capture) updates its file extension automatically; renaming a file detects its language.
-- **Built-in Secrets storage:** Store API keys, tokens, and `.env` blocks as a dedicated **Secret** type. Values stay masked by default with 1-click Copy (without revealing on screen) and are excluded from FTS5 indexing.
-- **Sub-10ms local search:** Instant BM25-ranked full-text search across titles, code, Markdown notes, and `#tag` filters via SQLite FTS5.
-- **Keyboard-first workflow:** `Ctrl+K` Command Palette with direct clipboard copy (`Ctrl+Enter`), global `Alt+Shift+S` Quick Capture from anywhere, and `300ms` debounced auto-save.
+- **Built-in Secrets storage:** Store API keys, tokens and `.env` blocks as a dedicated **Secret** type. Values stay masked by default with 1-click Copy (without revealing on screen) and are excluded from FTS5 indexing.
+- **Sub-10ms local search:** Instant BM25-ranked full-text search across titles, code, Markdown notes and `#tag` filters via SQLite FTS5.
+- **Keyboard-first workflow:** `Ctrl+K` Command Palette with direct clipboard copy (`Ctrl+Enter`), global `Alt+Shift+S` Quick Capture from anywhere and `300ms` debounced auto-save.
 - **Own your data:** Everything lives in one local SQLite file in your OS AppData folder, with 1-click JSON backup/restore and single-snippet Markdown export.
 
 ## Keyboard Shortcuts
@@ -49,7 +49,7 @@ Most snippet managers either feel like sluggish Electron apps stuffed with toolb
 
 ## Architecture
 
-- **Database:** Local SQLite (`rusqlite` bundled, WAL mode) with versioned migrations (`folders`, `snippets` with `item_type`, `fragments`, `tags`, `snippet_tags`, and `snippets_fts`).
+- **Database:** Local SQLite (`rusqlite` bundled, WAL mode) with versioned migrations (`folders`, `snippets` with `item_type`, `fragments`, `tags`, `snippet_tags` and `snippets_fts`).
 - **Privacy & Security:** Zero outbound network traffic. See [SECURITY.md](SECURITY.md) for details on how secrets and local storage are handled.
 
 ## Build & Run Yourself
@@ -65,15 +65,18 @@ Most snippet managers either feel like sluggish Electron apps stuffed with toolb
 ### Development
 
 ```bash
-git clone https://github.com/your-username/snippetary.git
+git clone https://github.com/JPacoch/snippetary.git
 cd snippetary
 npm install
 
 # Run the native desktop app (SQLite + FTS5 + global shortcuts)
 npm run tauri dev
 
-# Or preview the frontend quickly in a browser
+# Preview the desktop frontend in a browser
 npm run dev
+
+# Preview the project website locally (deployed on Vercel)
+npm run dev:site
 ```
 
 ### Building Releases
@@ -94,7 +97,7 @@ npm run build:win
 
 Build outputs:
 - Standalone binary: `target/x86_64-pc-windows-msvc/release/snippetary.exe`
-- Windows installer: `target/x86_64-pc-windows-msvc/release/bundle/nsis/Snippetary_0.1.0_x64-setup.exe`
+- Windows installer: `target/x86_64-pc-windows-msvc/release/bundle/nsis/Snippetary_1.1.0_x64-setup.exe`
 
 ### Running Tests
 
@@ -102,10 +105,11 @@ Build outputs:
 cargo test -p snippetary-core
 npm run typecheck
 npm run build
+npm run build:site
 ```
 
 ## Contributing & License
 
-Contributions, bug reports, and ideas are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) to get started.
+Contributions, bug reports and ideas are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) to get started.
 
 Released under the [MIT License](LICENSE).

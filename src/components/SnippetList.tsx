@@ -399,7 +399,7 @@ export function SnippetList() {
                     )}
                     {snippet.fragments.length > 1 && (
                       <span className="text-[10.5px] text-[var(--text-muted)] tabular-nums">
-                        · {snippet.fragments.length} files
+                        / {snippet.fragments.length} files
                       </span>
                     )}
                   </div>

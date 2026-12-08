@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("snippetary.site.theme");
+          var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var isDark = saved === "dark" || (!saved || saved === "system") && prefersDark;
+          document.documentElement.classList.toggle("dark", isDark);
+        } catch (e) {}
+      })();
+    </script>
+
+    <title>Snippetary | Local-First Code Snippet &amp; Secrets Manager</title>
+    <meta
+      name="description"
+      content="A fast, local-first, open-source desktop code snippet and secrets manager built with Tauri v2, CodeMirror 6 and SQLite FTS5. Zero accounts, zero telemetry, 100% offline."
+    />
+    <meta
+      name="keywords"
+      content="code snippet manager, desktop snippet manager, local-first, tauri, sqlite fts5, codemirror, developer tools, secrets manager, open source, massCode alternative"
+    />
+    <meta name="author" content="Jakub Pacocha" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#0D0E11" />
+    <link rel="canonical" href="https://snippetary.jakubpacocha.com/" />
+
+    <!-- Icons & Manifest -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Snippetary" />
+    <meta property="og:url" content="https://snippetary.jakubpacocha.com/" />
+    <meta property="og:title" content="Snippetary | Local-First Code Snippet &amp; Secrets Manager" />
+    <meta
+      property="og:description"
+      content="Store multi-file code snippets and masked secrets locally with sub-10ms SQLite FTS5 search. Built with Tauri v2, free and open source under MIT."
+    />
+    <meta property="og:image" content="https://snippetary.jakubpacocha.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Snippetary desktop code snippet and secrets manager interface" />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Snippetary | Local-First Code Snippet &amp; Secrets Manager" />
+    <meta
+      name="twitter:description"
+      content="Fast, offline desktop code snippet and secrets manager crafted with Linear and Apple design discipline. Built with Tauri v2 and SQLite FTS5."
+    />
+    <meta name="twitter:image" content="https://snippetary.jakubpacocha.com/og-image.png" />
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Snippetary",
+        "url": "https://snippetary.jakubpacocha.com/",
+        "downloadUrl": "https://github.com/JPacoch/snippetary/releases/latest",
+        "softwareVersion": "1.1.0",
+        "operatingSystem": "Windows, macOS, Linux",
+        "applicationCategory": "DeveloperApplication",
+        "license": "https://opensource.org/licenses/MIT",
+        "isAccessibleForFree": true,
+        "description": "Fast, local-first, privacy-focused desktop code snippet and secrets manager built with Tauri v2, React 19, CodeMirror 6 and SQLite FTS5.",
+        "image": "https://snippetary.jakubpacocha.com/og-image.png",
+        "author": {
+          "@type": "Person",
+          "name": "Jakub Pacocha",
+          "url": "https://jakubpacocha.com"
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
