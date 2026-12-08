@@ -24,11 +24,14 @@ export interface Fragment {
   sortOrder: number;
 }
 
+export type ItemType = "snippet" | "secret";
+
 export interface Snippet {
   id: string;
   folderId: string | null;
   title: string;
   notes: string;
+  itemType: ItemType;
   isFavorite: boolean;
   isDeleted: boolean;
   createdAt: string;
@@ -49,6 +52,7 @@ export interface CreateSnippetInput {
   folderId?: string | null;
   title: string;
   notes?: string;
+  itemType?: ItemType;
   isFavorite?: boolean;
   fragments?: FragmentInput[];
   tagNames?: string[];
@@ -59,13 +63,14 @@ export interface UpdateSnippetInput {
   folderId?: string | null;
   title?: string;
   notes?: string;
+  itemType?: ItemType;
   isFavorite?: boolean;
   isDeleted?: boolean;
   fragments?: FragmentInput[];
   tagNames?: string[];
 }
 
-export type LibraryView = "all" | "favorites" | "uncategorized" | "trash";
+export type LibraryView = "all" | "favorites" | "secrets" | "uncategorized" | "trash";
 export type SortBy = "updated" | "created" | "title" | "oldest";
 export type ThemeMode = "dark" | "light";
 export type NotesMode = "rendered" | "raw";
@@ -84,6 +89,7 @@ export interface SearchQuery {
 export interface LibraryCounts {
   all: number;
   favorites: number;
+  secrets: number;
   uncategorized: number;
   trash: number;
 }

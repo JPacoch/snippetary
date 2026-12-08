@@ -64,6 +64,7 @@ pub fn seed_if_empty(db: &Database) -> Result<bool, crate::db::DbError> {
         folder_id: react_folder_id.clone(),
         title: "Debounced Search Hook + Command Input".into(),
         notes: "## Usage Notes\n\nAvoids excessive re-renders and IPC calls during rapid typing.\n\n- **Delay:** `300ms` default works well for auto-save and remote queries.\n- **Cleanup:** Always clears pending timers on unmount.\n\n> Combine with `AbortController` when wrapping `fetch` calls.".into(),
+        item_type: "snippet".into(),
         is_favorite: true,
         fragments: vec![
             FragmentInput {
@@ -88,6 +89,7 @@ pub fn seed_if_empty(db: &Database) -> Result<bool, crate::db::DbError> {
         folder_id: rust_folder_id.clone(),
         title: "SQLite FTS5 Prefix Query Builder".into(),
         notes: "## FTS5 Search Pattern\n\nSanitizes user input so special punctuation never causes an FTS5 syntax error, while appending `*` to each token for instant prefix matching.\n\n```text\n\"useDeb\" -> \"useDeb\"*\n```".into(),
+        item_type: "snippet".into(),
         is_favorite: true,
         fragments: vec![
             FragmentInput {
@@ -105,6 +107,7 @@ pub fn seed_if_empty(db: &Database) -> Result<bool, crate::db::DbError> {
         folder_id: frontend_id.clone(),
         title: "Glassmorphic Command Modal Surface".into(),
         notes: "Subtle hairline borders and `backdrop-filter` matching Linear / macOS translucent overlays.".into(),
+        item_type: "snippet".into(),
         is_favorite: false,
         fragments: vec![
             FragmentInput {
@@ -129,6 +132,7 @@ pub fn seed_if_empty(db: &Database) -> Result<bool, crate::db::DbError> {
         folder_id: sql_folder_id.clone(),
         title: "Recursive Folder Tree CTE".into(),
         notes: "Traverses arbitrarily nested folder hierarchies in a single SQLite/PostgreSQL query with depth and materialized path.".into(),
+        item_type: "snippet".into(),
         is_favorite: false,
         fragments: vec![
             FragmentInput {
@@ -146,6 +150,7 @@ pub fn seed_if_empty(db: &Database) -> Result<bool, crate::db::DbError> {
         folder_id: devops_folder_id.clone(),
         title: "Git Interactive Cleanup & Worktree Helper".into(),
         notes: "Handy shell helpers to prune merged local branches safely and inspect active git worktrees.".into(),
+        item_type: "snippet".into(),
         is_favorite: false,
         fragments: vec![
             FragmentInput {
@@ -163,6 +168,7 @@ pub fn seed_if_empty(db: &Database) -> Result<bool, crate::db::DbError> {
         folder_id: None,
         title: "Zero-Dependency Exponential Backoff".into(),
         notes: "Quick utility for resilient retries with full jitter.".into(),
+        item_type: "snippet".into(),
         is_favorite: false,
         fragments: vec![
             FragmentInput {

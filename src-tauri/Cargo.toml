@@ -3,6 +3,7 @@ name = "snippetary"
 version = "0.1.0"
 description = "Fast, local-first, privacy-focused desktop code snippet manager"
 authors = ["Snippetary"]
+license = "MIT"
 edition = "2021"
 
 [lib]

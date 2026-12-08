@@ -5,6 +5,7 @@ import { AnimatedModal } from "./AnimatedModal";
 const SHORTCUTS = [
   { keys: ["Ctrl", "K"], desc: "Open Command Palette" },
   { keys: ["Ctrl", "N"], desc: "Create new snippet" },
+  { keys: ["Ctrl", "Shift", "N"], desc: "Create new secret" },
   { keys: ["Ctrl", "Shift", "C"], desc: "Copy active code fragment" },
   { keys: ["Alt", "Shift", "S"], desc: "Global Quick Capture" },
   { keys: ["Ctrl", "B"], desc: "Toggle sidebar" },

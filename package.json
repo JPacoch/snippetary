@@ -2,6 +2,7 @@
   "name": "snippetary",
   "private": true,
   "version": "0.1.0",
+  "license": "MIT",
   "description": "Fast, local-first, privacy-focused desktop code snippet manager",
   "type": "module",
   "scripts": {

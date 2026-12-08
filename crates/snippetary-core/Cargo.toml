@@ -2,6 +2,7 @@
 name = "snippetary-core"
 version = "0.1.0"
 edition = "2021"
+license = "MIT"
 description = "Core SQLite + FTS5 storage and domain engine for Snippetary"
 
 [dependencies]

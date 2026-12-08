@@ -6,6 +6,7 @@ import {
   FolderOpen,
   FolderPlus,
   Inbox,
+  KeyRound,
   Keyboard,
   Layers,
   Moon,
@@ -132,6 +133,7 @@ export function Sidebar() {
   }[] = [
     { id: "all", label: "All Snippets", icon: Layers, count: counts.all },
     { id: "favorites", label: "Favorites", icon: Star, count: counts.favorites },
+    { id: "secrets", label: "Secrets", icon: KeyRound, count: counts.secrets },
     { id: "uncategorized", label: "Uncategorized", icon: Inbox, count: counts.uncategorized },
     { id: "trash", label: "Trash", icon: Trash2, count: counts.trash },
   ];
@@ -351,9 +353,11 @@ export function Sidebar() {
                         isSelected
                           ? item.id === "favorites"
                             ? "text-[var(--warning)]"
-                            : item.id === "trash"
-                              ? "text-[var(--danger)]"
-                              : "text-[var(--accent)]"
+                            : item.id === "secrets"
+                              ? "text-[var(--warning)]"
+                              : item.id === "trash"
+                                ? "text-[var(--danger)]"
+                                : "text-[var(--accent)]"
                           : "text-[var(--text-muted)]"
                       }
                     />

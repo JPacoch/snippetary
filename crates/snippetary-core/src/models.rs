@@ -42,6 +42,10 @@ pub struct Fragment {
     pub sort_order: i64,
 }
 
+fn default_item_type() -> String {
+    "snippet".to_string()
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct Snippet {
@@ -49,6 +53,8 @@ pub struct Snippet {
     pub folder_id: Option<String>,
     pub title: String,
     pub notes: String,
+    #[serde(default = "default_item_type")]
+    pub item_type: String,
     pub is_favorite: bool,
     pub is_deleted: bool,
     pub created_at: String,
@@ -74,6 +80,8 @@ pub struct CreateSnippetInput {
     pub title: String,
     #[serde(default)]
     pub notes: String,
+    #[serde(default = "default_item_type")]
+    pub item_type: String,
     #[serde(default)]
     pub is_favorite: bool,
     #[serde(default)]
@@ -90,6 +98,7 @@ pub struct UpdateSnippetInput {
     pub folder_id: Option<Option<String>>,
     pub title: Option<String>,
     pub notes: Option<String>,
+    pub item_type: Option<String>,
     pub is_favorite: Option<bool>,
     pub is_deleted: Option<bool>,
     pub fragments: Option<Vec<FragmentInput>>,
@@ -112,6 +121,7 @@ pub struct SearchQuery {
 pub struct LibraryCounts {
     pub all: i64,
     pub favorites: i64,
+    pub secrets: i64,
     pub uncategorized: i64,
     pub trash: i64,
 }

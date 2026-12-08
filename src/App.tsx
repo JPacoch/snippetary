@@ -56,6 +56,12 @@ export function App() {
         return;
       }
 
+      if (mod && e.shiftKey && key === "n") {
+        e.preventDefault();
+        void store.createSecret();
+        return;
+      }
+
       if (mod && e.shiftKey && key === "c") {
         e.preventDefault();
         window.dispatchEvent(new CustomEvent("snippetary:copy-active"));

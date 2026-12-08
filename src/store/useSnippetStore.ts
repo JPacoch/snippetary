@@ -68,6 +68,7 @@ interface SnippetStore {
   setActiveFragmentId: (fragmentId: string) => void;
 
   createSnippet: (input?: Partial<CreateSnippetInput>) => Promise<Snippet>;
+  createSecret: () => Promise<Snippet>;
   updateSnippet: (input: UpdateSnippetInput) => Promise<Snippet | null>;
   duplicateSnippet: (id: string) => Promise<void>;
   softDeleteSnippet: (id: string) => Promise<void>;
@@ -121,7 +122,7 @@ export const useSnippetStore = create<SnippetStore>((set, get) => ({
   snippets: [],
   folders: [],
   tags: [],
-  counts: { all: 0, favorites: 0, uncategorized: 0, trash: 0 },
+  counts: { all: 0, favorites: 0, secrets: 0, uncategorized: 0, trash: 0 },
   isLoading: true,
 
   activeView: "all",
@@ -254,24 +255,26 @@ export const useSnippetStore = create<SnippetStore>((set, get) => ({
       input?.folderId !== undefined
         ? input.folderId
         : state.activeFolderId ?? null;
+    const itemType =
+      input?.itemType ?? (state.activeView === "secrets" ? "secret" : "snippet");
 
     const created = await api.createSnippet({
       folderId: defaultFolder,
-      title: input?.title ?? "Untitled Snippet",
+      title:
+        input?.title ??
+        (itemType === "secret" ? "Untitled Secret" : "Untitled Snippet"),
       notes: input?.notes ?? "",
+      itemType,
       isFavorite: input?.isFavorite ?? state.activeView === "favorites",
-      fragments: input?.fragments ?? [
-        {
-          label: "main.ts",
-          language: "typescript",
-          code: "",
-          sortOrder: 0,
-        },
-      ],
+      fragments:
+        input?.fragments ??
+        (itemType === "secret"
+          ? [{ label: ".env", language: "ini", code: "", sortOrder: 0 }]
+          : [{ label: "main.ts", language: "typescript", code: "", sortOrder: 0 }]),
       tagNames: input?.tagNames ?? [],
     });
 
-    // If currently in Trash, jump back to All so the new snippet is visible
+    // If currently in Trash (or creating a secret outside secrets/all), ensure visibility
     if (state.activeView === "trash") {
       set({ activeView: "all", activeFolderId: null, activeTagId: null });
     }
@@ -281,8 +284,19 @@ export const useSnippetStore = create<SnippetStore>((set, get) => ({
       selectedSnippetId: created.id,
       activeFragmentId: created.fragments[0]?.id ?? null,
     });
-    get().pushToast("Created new snippet", "success");
+    get().pushToast(
+      itemType === "secret" ? "Created new secret" : "Created new snippet",
+      "success",
+    );
     return created;
+  },
+
+  createSecret: async () => {
+    return get().createSnippet({
+      itemType: "secret",
+      title: "Untitled Secret",
+      fragments: [{ label: ".env", language: "ini", code: "", sortOrder: 0 }],
+    });
   },
 
   updateSnippet: async (input) => {
@@ -423,7 +437,7 @@ export const useSnippetStore = create<SnippetStore>((set, get) => ({
         "success",
       );
     } catch {
-      get().pushToast("Import failed — invalid JSON archive", "error");
+      get().pushToast("Import failed: invalid JSON archive", "error");
     }
   },
 

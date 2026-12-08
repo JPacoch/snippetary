@@ -76,20 +76,26 @@ impl Database {
 
         let id = Uuid::new_v4().to_string();
         let now = Utc::now().to_rfc3339();
+        let item_type = normalize_item_type(&input.item_type);
         let title = if input.title.trim().is_empty() {
-            "Untitled Snippet".to_string()
+            if item_type == "secret" {
+                "Untitled Secret".to_string()
+            } else {
+                "Untitled Snippet".to_string()
+            }
         } else {
             input.title.trim().to_string()
         };
 
         tx.execute(
-            "INSERT INTO snippets (id, folder_id, title, notes, is_favorite, is_deleted, created_at, updated_at)
-             VALUES (?1, ?2, ?3, ?4, ?5, 0, ?6, ?7)",
+            "INSERT INTO snippets (id, folder_id, title, notes, item_type, is_favorite, is_deleted, created_at, updated_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, 0, ?7, ?8)",
             params![
                 id,
                 input.folder_id,
                 title,
                 input.notes,
+                item_type,
                 if input.is_favorite { 1 } else { 0 },
                 now,
                 now
@@ -97,13 +103,23 @@ impl Database {
         )?;
 
         let fragments_input = if input.fragments.is_empty() {
-            vec![FragmentInput {
-                id: None,
-                label: "main.ts".to_string(),
-                language: "typescript".to_string(),
-                code: String::new(),
-                sort_order: Some(0),
-            }]
+            if item_type == "secret" {
+                vec![FragmentInput {
+                    id: None,
+                    label: ".env".to_string(),
+                    language: "ini".to_string(),
+                    code: String::new(),
+                    sort_order: Some(0),
+                }]
+            } else {
+                vec![FragmentInput {
+                    id: None,
+                    label: "main.ts".to_string(),
+                    language: "typescript".to_string(),
+                    code: String::new(),
+                    sort_order: Some(0),
+                }]
+            }
         } else {
             input.fragments
         };
@@ -168,6 +184,13 @@ impl Database {
             tx.execute(
                 "UPDATE snippets SET notes = ?1, updated_at = ?2 WHERE id = ?3",
                 params![notes, now, input.id],
+            )?;
+        }
+        if let Some(item_type) = input.item_type {
+            let clean_type = normalize_item_type(&item_type);
+            tx.execute(
+                "UPDATE snippets SET item_type = ?1, updated_at = ?2 WHERE id = ?3",
+                params![clean_type, now, input.id],
             )?;
         }
         if let Some(is_favorite) = input.is_favorite {
@@ -251,6 +274,7 @@ impl Database {
             folder_id: existing.folder_id,
             title: format!("{} (Copy)", existing.title),
             notes: existing.notes,
+            item_type: existing.item_type,
             is_favorite: existing.is_favorite,
             fragments: existing
                 .fragments
@@ -274,6 +298,7 @@ impl Database {
             folder_id: None,
             title: None,
             notes: None,
+            item_type: None,
             is_favorite: None,
             is_deleted: Some(true),
             fragments: None,
@@ -287,6 +312,7 @@ impl Database {
             folder_id: None,
             title: None,
             notes: None,
+            item_type: None,
             is_favorite: None,
             is_deleted: Some(false),
             fragments: None,
@@ -332,7 +358,7 @@ impl Database {
         let is_trash = view == "trash";
 
         let mut sql = String::from(
-            "SELECT s.id, s.folder_id, s.title, s.notes, s.is_favorite, s.is_deleted, s.created_at, s.updated_at
+            "SELECT s.id, s.folder_id, s.title, s.notes, s.item_type, s.is_favorite, s.is_deleted, s.created_at, s.updated_at
              FROM snippets s ",
         );
 
@@ -351,6 +377,7 @@ impl Database {
             where_clauses.push("s.is_deleted = 0".to_string());
             match view {
                 "favorites" => where_clauses.push("s.is_favorite = 1".to_string()),
+                "secrets" => where_clauses.push("s.item_type = 'secret'".to_string()),
                 "uncategorized" => where_clauses.push("s.folder_id IS NULL".to_string()),
                 _ => {}
             }
@@ -439,10 +466,11 @@ impl Database {
                     folder_id: row.get(1)?,
                     title: row.get(2)?,
                     notes: row.get(3)?,
-                    is_favorite: row.get::<_, i64>(4)? != 0,
-                    is_deleted: row.get::<_, i64>(5)? != 0,
-                    created_at: row.get(6)?,
-                    updated_at: row.get(7)?,
+                    item_type: row.get(4)?,
+                    is_favorite: row.get::<_, i64>(5)? != 0,
+                    is_deleted: row.get::<_, i64>(6)? != 0,
+                    created_at: row.get(7)?,
+                    updated_at: row.get(8)?,
                     fragments: Vec::new(),
                     tags: Vec::new(),
                 })
@@ -464,6 +492,11 @@ impl Database {
             [],
             |r| r.get(0),
         )?;
+        let secrets: i64 = conn.query_row(
+            "SELECT COUNT(*) FROM snippets WHERE is_deleted = 0 AND item_type = 'secret'",
+            [],
+            |r| r.get(0),
+        )?;
         let uncategorized: i64 = conn.query_row(
             "SELECT COUNT(*) FROM snippets WHERE is_deleted = 0 AND folder_id IS NULL",
             [],
@@ -478,6 +511,7 @@ impl Database {
         Ok(LibraryCounts {
             all,
             favorites,
+            secrets,
             uncategorized,
             trash,
         })
@@ -780,7 +814,7 @@ impl Database {
 
         let conn = self.lock()?;
         let mut stmt = conn.prepare(
-            "SELECT id, folder_id, title, notes, is_favorite, is_deleted, created_at, updated_at
+            "SELECT id, folder_id, title, notes, item_type, is_favorite, is_deleted, created_at, updated_at
              FROM snippets
              ORDER BY updated_at DESC",
         )?;
@@ -791,10 +825,11 @@ impl Database {
                     folder_id: row.get(1)?,
                     title: row.get(2)?,
                     notes: row.get(3)?,
-                    is_favorite: row.get::<_, i64>(4)? != 0,
-                    is_deleted: row.get::<_, i64>(5)? != 0,
-                    created_at: row.get(6)?,
-                    updated_at: row.get(7)?,
+                    item_type: row.get(4)?,
+                    is_favorite: row.get::<_, i64>(5)? != 0,
+                    is_deleted: row.get::<_, i64>(6)? != 0,
+                    created_at: row.get(7)?,
+                    updated_at: row.get(8)?,
                     fragments: Vec::new(),
                     tags: Vec::new(),
                 })
@@ -917,14 +952,16 @@ impl Database {
                 snippet.id.clone()
             };
 
+            let item_type = normalize_item_type(&snippet.item_type);
             tx.execute(
-                "INSERT INTO snippets (id, folder_id, title, notes, is_favorite, is_deleted, created_at, updated_at)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+                "INSERT INTO snippets (id, folder_id, title, notes, item_type, is_favorite, is_deleted, created_at, updated_at)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
                 params![
                     snippet_id,
                     folder_id,
                     snippet.title,
                     snippet.notes,
+                    item_type,
                     if snippet.is_favorite { 1 } else { 0 },
                     if snippet.is_deleted { 1 } else { 0 },
                     snippet.created_at,
@@ -1030,15 +1067,15 @@ impl Database {
             params![snippet_id],
         )?;
 
-        let snippet_row: Option<(String, String)> = tx
+        let snippet_row: Option<(String, String, String)> = tx
             .query_row(
-                "SELECT title, notes FROM snippets WHERE id = ?1",
+                "SELECT title, notes, item_type FROM snippets WHERE id = ?1",
                 params![snippet_id],
-                |row| Ok((row.get(0)?, row.get(1)?)),
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
             )
             .optional()?;
 
-        let Some((title, notes)) = snippet_row else {
+        let Some((title, notes, item_type)) = snippet_row else {
             return Ok(());
         };
 
@@ -1055,6 +1092,7 @@ impl Database {
             names.join(" ")
         };
 
+        let is_secret = item_type == "secret";
         let code_text: String = {
             let mut stmt = tx.prepare(
                 "SELECT label, language, code FROM fragments
@@ -1066,7 +1104,12 @@ impl Database {
                     let label: String = r.get(0)?;
                     let lang: String = r.get(1)?;
                     let code: String = r.get(2)?;
-                    Ok(format!("{label} {lang}\n{code}"))
+                    if is_secret {
+                        // Never index secret values in FTS5; keep only key/file labels searchable
+                        Ok(format!("{label} {lang}"))
+                    } else {
+                        Ok(format!("{label} {lang}\n{code}"))
+                    }
                 })?
                 .collect::<Result<Vec<_>, _>>()?;
             parts.join("\n\n")
@@ -1084,7 +1127,7 @@ impl Database {
     fn fetch_snippet_by_id(conn: &Connection, id: &str) -> Result<Option<Snippet>, DbError> {
         let base = conn
             .query_row(
-                "SELECT id, folder_id, title, notes, is_favorite, is_deleted, created_at, updated_at
+                "SELECT id, folder_id, title, notes, item_type, is_favorite, is_deleted, created_at, updated_at
                  FROM snippets WHERE id = ?1",
                 params![id],
                 |row| {
@@ -1093,10 +1136,11 @@ impl Database {
                         folder_id: row.get(1)?,
                         title: row.get(2)?,
                         notes: row.get(3)?,
-                        is_favorite: row.get::<_, i64>(4)? != 0,
-                        is_deleted: row.get::<_, i64>(5)? != 0,
-                        created_at: row.get(6)?,
-                        updated_at: row.get(7)?,
+                        item_type: row.get(4)?,
+                        is_favorite: row.get::<_, i64>(5)? != 0,
+                        is_deleted: row.get::<_, i64>(6)? != 0,
+                        created_at: row.get(7)?,
+                        updated_at: row.get(8)?,
                         fragments: Vec::new(),
                         tags: Vec::new(),
                     })
@@ -1178,6 +1222,14 @@ impl Database {
         }
 
         Ok(snippets)
+    }
+}
+
+fn normalize_item_type(raw: &str) -> String {
+    if raw.trim().eq_ignore_ascii_case("secret") {
+        "secret".to_string()
+    } else {
+        "snippet".to_string()
     }
 }
 
@@ -1311,6 +1363,7 @@ mod tests {
                 folder_id: None,
                 title: "My Snippet".into(),
                 notes: "Initial note".into(),
+                item_type: "snippet".into(),
                 is_favorite: false,
                 fragments: vec![
                     FragmentInput {
@@ -1341,6 +1394,7 @@ mod tests {
                 folder_id: None,
                 title: Some("Renamed Snippet".into()),
                 notes: Some("Updated note with magicword".into()),
+                item_type: None,
                 is_favorite: Some(true),
                 is_deleted: None,
                 fragments: None,
@@ -1445,5 +1499,58 @@ mod tests {
         let updated3 = db.update_snippet(input3).expect("update3");
         assert_eq!(updated3.folder_id, in_folder.folder_id);
         assert_eq!(updated3.title, "Keep Folder");
+    }
+
+    #[test]
+    fn secrets_are_filtered_counted_and_excluded_from_fts_code_index() {
+        let db = Database::open_in_memory().expect("db");
+        let secret = db
+            .create_snippet(CreateSnippetInput {
+                folder_id: None,
+                title: "Production Stripe Key".into(),
+                notes: "Billing service credentials".into(),
+                item_type: "secret".into(),
+                is_favorite: false,
+                fragments: vec![FragmentInput {
+                    id: None,
+                    label: ".env.prod".into(),
+                    language: "ini".into(),
+                    code: "STRIPE_KEY=sk_live_super_secret_token_999".into(),
+                    sort_order: Some(0),
+                }],
+                tag_names: vec!["billing".into()],
+            })
+            .expect("create secret");
+
+        assert_eq!(secret.item_type, "secret");
+        let counts = db.get_library_counts().expect("counts");
+        assert_eq!(counts.secrets, 1);
+        assert_eq!(counts.all, 1);
+
+        // Found in secrets view and by title/tag
+        let by_view = db
+            .search_snippets(SearchQuery {
+                view: Some("secrets".into()),
+                ..Default::default()
+            })
+            .expect("secrets view");
+        assert_eq!(by_view.len(), 1);
+
+        let by_title = db
+            .search_snippets(SearchQuery {
+                query: Some("Stripe #billing".into()),
+                ..Default::default()
+            })
+            .expect("title search");
+        assert_eq!(by_title.len(), 1);
+
+        // Secret raw value must NOT be indexed in FTS5
+        let by_secret_value = db
+            .search_snippets(SearchQuery {
+                query: Some("sk_live_super_secret_token_999".into()),
+                ..Default::default()
+            })
+            .expect("secret value search");
+        assert!(by_secret_value.is_empty());
     }
 }

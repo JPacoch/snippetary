@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Check,
+  Code2,
   Copy,
   CopyPlus,
   Download,
+  Eye,
+  EyeOff,
   FileText,
   Folder as FolderIcon,
+  KeyRound,
   MoreHorizontal,
   Plus,
   RotateCcw,
@@ -72,6 +76,7 @@ export function EditorPane() {
   const [tabRenameValue, setTabRenameValue] = useState("");
   const [copied, setCopied] = useState(false);
   const [actionsMenuOpen, setActionsMenuOpen] = useState(false);
+  const [secretRevealed, setSecretRevealed] = useState(false);
 
   const actionsMenuRef = useRef<HTMLDivElement | null>(null);
   const saveTimerRef = useRef<number | null>(null);
@@ -118,6 +123,9 @@ export function EditorPane() {
     });
     setRenamingTabId(null);
     setActionsMenuOpen(false);
+    // Automatically reveal empty newly created secrets so user can type right away; mask non-empty secrets
+    const firstCode = selectedSnippet.fragments[0]?.code ?? "";
+    setSecretRevealed(selectedSnippet.itemType === "secret" && firstCode.trim().length === 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedSnippet?.id]);
 
@@ -184,6 +192,8 @@ export function EditorPane() {
   }
 
   const isDeleted = selectedSnippet.isDeleted;
+  const isSecret = selectedSnippet.itemType === "secret";
+  const isMasked = isSecret && !secretRevealed;
 
   const updateActiveFragment = (patch: Partial<Fragment>, immediate = false) => {
     const nextFrags = draft.fragments.map((f) =>
@@ -274,7 +284,7 @@ export function EditorPane() {
       {isDeleted && (
         <div className="px-5 py-2 bg-[var(--danger-soft)] border-b border-[var(--border-hairline)] flex items-center justify-between">
           <span className="text-[12px] text-[var(--danger)] font-medium">
-            In Trash — restore to resume editing.
+            In Trash. Restore this item to resume editing.
           </span>
           <div className="flex items-center gap-2">
             <button
@@ -300,16 +310,27 @@ export function EditorPane() {
       {/* Calm, Decluttered Header */}
       <header className="px-5 pt-4 pb-3 border-b border-[var(--border-hairline)] space-y-2.5 shrink-0">
         <div className="flex items-center justify-between gap-3">
-          <input
-            type="text"
-            value={draft.title}
-            readOnly={isDeleted}
-            onChange={(e) =>
-              scheduleAutoSave({ ...draft, title: e.target.value })
-            }
-            placeholder="Untitled Snippet"
-            className="flex-1 min-w-0 bg-transparent text-[17px] font-semibold tracking-[-0.025em] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none"
-          />
+          <div className="flex items-center gap-2 flex-1 min-w-0">
+            {isSecret && (
+              <span
+                title="Secret (masked by default, value excluded from FTS5 search)"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[var(--warning)]/12 border border-[var(--warning)]/25 text-[10.5px] font-medium text-[var(--warning)] shrink-0"
+              >
+                <KeyRound size={11} strokeWidth={1.7} />
+                Secret
+              </span>
+            )}
+            <input
+              type="text"
+              value={draft.title}
+              readOnly={isDeleted}
+              onChange={(e) =>
+                scheduleAutoSave({ ...draft, title: e.target.value })
+              }
+              placeholder={isSecret ? "Untitled Secret" : "Untitled Snippet"}
+              className="flex-1 min-w-0 bg-transparent text-[17px] font-semibold tracking-[-0.025em] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none"
+            />
+          </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
             <span className="text-[11px] text-[var(--text-muted)] mr-1 min-w-[44px] text-right">
@@ -384,7 +405,39 @@ export function EditorPane() {
               </button>
 
               {actionsMenuOpen && (
-                <div className="anim-popover-in absolute right-0 top-full mt-1.5 w-44 rounded-lg glass-modal py-1 z-30">
+                <div className="anim-popover-in absolute right-0 top-full mt-1.5 w-48 rounded-lg glass-modal py-1 z-30">
+                  {!isDeleted && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActionsMenuOpen(false);
+                        const nextType = isSecret ? "snippet" : "secret";
+                        setSecretRevealed(nextType === "snippet");
+                        void updateSnippet({
+                          id: selectedSnippet.id,
+                          itemType: nextType,
+                        });
+                        pushToast(
+                          nextType === "secret"
+                            ? "Marked as Secret (masked by default)"
+                            : "Converted to standard Snippet",
+                        );
+                      }}
+                      className="pressable w-full flex items-center gap-2 px-3 py-1.5 text-[12px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
+                    >
+                      {isSecret ? (
+                        <>
+                          <Code2 size={13} strokeWidth={1.5} />
+                          Convert to Snippet
+                        </>
+                      ) : (
+                        <>
+                          <KeyRound size={13} strokeWidth={1.5} />
+                          Mark as Secret
+                        </>
+                      )}
+                    </button>
+                  )}
                   {!isDeleted && (
                     <button
                       type="button"
@@ -519,6 +572,27 @@ export function EditorPane() {
 
         {/* Right Controls */}
         <div className="flex items-center gap-1.5 shrink-0">
+          {isSecret && (
+            <button
+              type="button"
+              onClick={() => setSecretRevealed((v) => !v)}
+              title={secretRevealed ? "Hide secret value" : "Reveal secret value"}
+              className="pressable inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md text-[11.5px] bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+            >
+              {secretRevealed ? (
+                <>
+                  <EyeOff size={12.5} strokeWidth={1.5} />
+                  <span>Hide</span>
+                </>
+              ) : (
+                <>
+                  <Eye size={12.5} strokeWidth={1.5} />
+                  <span>Reveal</span>
+                </>
+              )}
+            </button>
+          )}
+
           <label className="pressable inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] cursor-pointer">
             <span
               className="w-2 h-2 rounded-full shrink-0"
@@ -588,14 +662,55 @@ export function EditorPane() {
         }`}
       >
         <div className="flex-1 min-w-0 min-h-0 relative">
-          <CodeEditor
-            fragmentKey={`${draft.snippetId}:${activeFragment.id}`}
-            value={activeFragment.code}
-            language={activeFragment.language}
-            theme={theme}
-            readOnly={isDeleted}
-            onChange={(code) => updateActiveFragment({ code })}
-          />
+          {isMasked ? (
+            <div className="anim-content-in w-full h-full flex flex-col items-center justify-center px-8 text-center bg-[var(--bg-canvas)]">
+              <div className="w-11 h-11 rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--border-hairline)] flex items-center justify-center text-[var(--warning)] mb-4">
+                <KeyRound size={20} strokeWidth={1.5} />
+              </div>
+              <div className="font-mono tracking-[0.25em] text-[15px] text-[var(--text-muted)] mb-2 select-none">
+                ••••••••••••••
+              </div>
+              <p className="text-[12.5px] text-[var(--text-secondary)] max-w-xs mb-5">
+                Secret value is hidden from view and excluded from full-text search.
+              </p>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSecretRevealed(true)}
+                  className="pressable inline-flex items-center gap-1.5 h-8 px-3.5 rounded-lg bg-[var(--bg-sidebar)] border border-[var(--border-strong)] text-[12px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)] cursor-pointer"
+                >
+                  <Eye size={13.5} strokeWidth={1.6} />
+                  Reveal Secret
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleCopyActiveFragment()}
+                  className="pressable inline-flex items-center gap-1.5 h-8 px-3.5 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-[12px] font-medium cursor-pointer"
+                >
+                  {copied ? (
+                    <>
+                      <Check size={13.5} strokeWidth={2} />
+                      Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy size={13} strokeWidth={1.6} />
+                      Copy Value
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <CodeEditor
+              fragmentKey={`${draft.snippetId}:${activeFragment.id}`}
+              value={activeFragment.code}
+              language={activeFragment.language}
+              theme={theme}
+              readOnly={isDeleted}
+              onChange={(code) => updateActiveFragment({ code })}
+            />
+          )}
         </div>
 
         {notesOpen && (

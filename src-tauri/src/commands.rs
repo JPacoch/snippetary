@@ -148,6 +148,7 @@ pub fn create_snippet_from_clipboard(
             folder_id,
             title,
             notes: "Captured via Quick Capture shortcut (`Alt+Shift+S`).".to_string(),
+            item_type: "snippet".to_string(),
             is_favorite: false,
             fragments: vec![FragmentInput {
                 id: None,

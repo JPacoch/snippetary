@@ -7,6 +7,7 @@ import {
   FileCode2,
   FileText,
   FolderPlus,
+  KeyRound,
   Keyboard,
   Moon,
   PanelLeft,
@@ -44,6 +45,7 @@ export function CommandPalette() {
     selectSnippet,
     setView,
     createSnippet,
+    createSecret,
     requestNewFolder,
     toggleTheme,
     toggleSidebar,
@@ -72,6 +74,17 @@ export function CommandPalette() {
         run: () => {
           setCommandPaletteOpen(false);
           void createSnippet();
+        },
+      },
+      {
+        id: "new-secret",
+        label: "New Secret",
+        hint: "Store masked keys or .env values",
+        shortcut: "Ctrl Shift N",
+        icon: KeyRound,
+        run: () => {
+          setCommandPaletteOpen(false);
+          void createSecret();
         },
       },
       {
@@ -158,6 +171,7 @@ export function CommandPalette() {
       notesOpen,
       setCommandPaletteOpen,
       createSnippet,
+      createSecret,
       requestNewFolder,
       setQuickCaptureOpen,
       toggleTheme,
@@ -317,15 +331,23 @@ export function CommandPalette() {
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                      <FileCode2
-                        size={14.5}
-                        strokeWidth={1.5}
-                        className={
-                          isActive
-                            ? "text-[var(--accent)] shrink-0"
-                            : "text-[var(--text-muted)] shrink-0"
-                        }
-                      />
+                      {snippet.itemType === "secret" ? (
+                        <KeyRound
+                          size={14.5}
+                          strokeWidth={1.5}
+                          className="text-[var(--warning)] shrink-0"
+                        />
+                      ) : (
+                        <FileCode2
+                          size={14.5}
+                          strokeWidth={1.5}
+                          className={
+                            isActive
+                              ? "text-[var(--accent)] shrink-0"
+                              : "text-[var(--text-muted)] shrink-0"
+                          }
+                        />
+                      )}
                       <div className="min-w-0 flex-1">
                         <div className="text-[13px] font-medium text-[var(--text-primary)] truncate">
                           {snippet.title}

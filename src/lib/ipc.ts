@@ -176,6 +176,7 @@ export const api = {
       } else {
         if (s.isDeleted) return false;
         if (view === "favorites" && !s.isFavorite) return false;
+        if (view === "secrets" && s.itemType !== "secret") return false;
         if (view === "uncategorized" && s.folderId !== null) return false;
       }
 
@@ -196,11 +197,14 @@ export const api = {
         }
       }
       if (textTerms.length > 0) {
+        const isSecret = s.itemType === "secret";
         const haystack = [
           s.title,
           s.notes,
           s.tags.map((t) => t.name).join(" "),
-          s.fragments.map((f) => `${f.label} ${f.language} ${f.code}`).join("\n"),
+          s.fragments
+            .map((f) => (isSecret ? `${f.label} ${f.language}` : `${f.label} ${f.language} ${f.code}`))
+            .join("\n"),
         ]
           .join("\n")
           .toLowerCase();
@@ -231,6 +235,7 @@ export const api = {
     return {
       all: active.length,
       favorites: active.filter((s) => s.isFavorite).length,
+      secrets: active.filter((s) => s.itemType === "secret").length,
       uncategorized: active.filter((s) => s.folderId === null).length,
       trash: data.snippets.filter((s) => s.isDeleted).length,
     };
@@ -243,16 +248,20 @@ export const api = {
     const data = loadLocal();
     const id = uid();
     const now = new Date().toISOString();
+    const itemType = input.itemType === "secret" ? "secret" : "snippet";
     const fragsInput =
       input.fragments && input.fragments.length > 0
         ? input.fragments
-        : [{ label: "main.ts", language: "typescript", code: "", sortOrder: 0 }];
+        : itemType === "secret"
+          ? [{ label: ".env", language: "ini", code: "", sortOrder: 0 }]
+          : [{ label: "main.ts", language: "typescript", code: "", sortOrder: 0 }];
 
     const snippet: Snippet = {
       id,
       folderId: input.folderId ?? null,
-      title: input.title.trim() || "Untitled Snippet",
+      title: input.title.trim() || (itemType === "secret" ? "Untitled Secret" : "Untitled Snippet"),
       notes: input.notes ?? "",
+      itemType,
       isFavorite: input.isFavorite ?? false,
       isDeleted: false,
       createdAt: now,
@@ -286,6 +295,7 @@ export const api = {
       folderId: "folderId" in input ? (input.folderId ?? null) : existing.folderId,
       title: input.title !== undefined ? input.title : existing.title,
       notes: input.notes !== undefined ? input.notes : existing.notes,
+      itemType: input.itemType !== undefined ? input.itemType : (existing.itemType ?? "snippet"),
       isFavorite: input.isFavorite !== undefined ? input.isFavorite : existing.isFavorite,
       isDeleted: input.isDeleted !== undefined ? input.isDeleted : existing.isDeleted,
       updatedAt: new Date().toISOString(),
@@ -322,6 +332,7 @@ export const api = {
       folderId: existing.folderId,
       title: `${existing.title} (Copy)`,
       notes: existing.notes,
+      itemType: existing.itemType ?? "snippet",
       isFavorite: existing.isFavorite,
       fragments: existing.fragments.map((f) => ({
         label: f.label,
@@ -510,6 +521,7 @@ export const api = {
       data.snippets.unshift({
         ...s,
         id,
+        itemType: s.itemType === "secret" ? "secret" : "snippet",
         fragments: (s.fragments ?? []).map((fr) => ({
           ...fr,
           id: exists ? uid() : fr.id,

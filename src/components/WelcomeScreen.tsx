@@ -1,6 +1,7 @@
 import {
   Command,
   FolderPlus,
+  KeyRound,
   Keyboard,
   Plus,
   Upload,
@@ -15,6 +16,7 @@ export function WelcomeScreen() {
     activeView,
     searchQuery,
     createSnippet,
+    createSecret,
     requestNewFolder,
     setQuickCaptureOpen,
     importLibrary,
@@ -34,8 +36,16 @@ export function WelcomeScreen() {
       onClick: () => void createSnippet(),
     },
     {
+      title: "New Secret",
+      description: "Store API keys, tokens, or .env blocks masked by default",
+      shortcut: "Ctrl Shift N",
+      icon: KeyRound,
+      accent: false,
+      onClick: () => void createSecret(),
+    },
+    {
       title: "New Folder",
-      description: "Organize snippets into nested collections",
+      description: "Organize snippets and secrets into nested folders",
       shortcut: null,
       icon: FolderPlus,
       accent: false,
@@ -43,19 +53,11 @@ export function WelcomeScreen() {
     },
     {
       title: "Quick Capture",
-      description: "Turn your clipboard into a snippet instantly",
+      description: "Turn your clipboard into a snippet or secret instantly",
       shortcut: "Alt Shift S",
       icon: Zap,
       accent: false,
       onClick: () => setQuickCaptureOpen(true),
-    },
-    {
-      title: "Import Backup",
-      description: "Restore a local JSON library archive",
-      shortcut: null,
-      icon: Upload,
-      accent: false,
-      onClick: () => void importLibrary(),
     },
   ];
 
@@ -129,7 +131,7 @@ export function WelcomeScreen() {
         </div>
 
         {/* Quiet Shortcut Bar */}
-        <div className="flex items-center gap-4 text-[11.5px] text-[var(--text-muted)]">
+        <div className="flex items-center flex-wrap justify-center gap-4 text-[11.5px] text-[var(--text-muted)]">
           <button
             type="button"
             onClick={() => setCommandPaletteOpen(true)}
@@ -138,6 +140,15 @@ export function WelcomeScreen() {
             <Command size={12} strokeWidth={1.5} />
             <span>Command Palette</span>
             <span className="kbd-cap">Ctrl K</span>
+          </button>
+          <span className="opacity-30">·</span>
+          <button
+            type="button"
+            onClick={() => void importLibrary()}
+            className="pressable inline-flex items-center gap-1.5 hover:text-[var(--text-primary)] cursor-pointer"
+          >
+            <Upload size={12} strokeWidth={1.5} />
+            <span>Import JSON</span>
           </button>
           <span className="opacity-30">·</span>
           <button

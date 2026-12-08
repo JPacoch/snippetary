@@ -1,6 +1,6 @@
 use rusqlite::Connection;
 
-pub const CURRENT_SCHEMA_VERSION: i32 = 1;
+pub const CURRENT_SCHEMA_VERSION: i32 = 2;
 
 pub fn run_migrations(conn: &Connection) -> Result<(), rusqlite::Error> {
     conn.execute_batch(
@@ -89,6 +89,29 @@ pub fn run_migrations(conn: &Connection) -> Result<(), rusqlite::Error> {
         conn.execute(
             "INSERT INTO schema_migrations (version, applied_at) VALUES (?1, ?2)",
             rusqlite::params![1, chrono::Utc::now().to_rfc3339()],
+        )?;
+    }
+
+    if current_version < 2 {
+        let has_item_type: bool = conn
+            .prepare("PRAGMA table_info(snippets)")?
+            .query_map([], |row| row.get::<_, String>(1))?
+            .filter_map(Result::ok)
+            .any(|col| col == "item_type");
+
+        if !has_item_type {
+            conn.execute_batch(
+                "ALTER TABLE snippets ADD COLUMN item_type TEXT NOT NULL DEFAULT 'snippet';",
+            )?;
+        }
+
+        conn.execute_batch(
+            "CREATE INDEX IF NOT EXISTS idx_snippets_item_type ON snippets(item_type);",
+        )?;
+
+        conn.execute(
+            "INSERT INTO schema_migrations (version, applied_at) VALUES (?1, ?2)",
+            rusqlite::params![2, chrono::Utc::now().to_rfc3339()],
         )?;
     }
 

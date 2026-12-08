@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ClipboardPaste, X, Zap } from "lucide-react";
+import { ClipboardPaste, Code2, KeyRound, X, Zap } from "lucide-react";
 import { useSnippetStore } from "../store/useSnippetStore";
 import { api } from "../lib/ipc";
 import {
@@ -8,6 +8,7 @@ import {
   replaceFilenameExtension,
 } from "../lib/languages";
 import { AnimatedModal } from "./AnimatedModal";
+import type { ItemType } from "../types/snippet";
 
 export function QuickCaptureModal() {
   const {
@@ -18,6 +19,7 @@ export function QuickCaptureModal() {
     createSnippet,
   } = useSnippetStore();
 
+  const [itemType, setItemType] = useState<ItemType>("snippet");
   const [title, setTitle] = useState("");
   const [filename, setFilename] = useState("snippet.ts");
   const [language, setLanguage] = useState("typescript");
@@ -27,6 +29,9 @@ export function QuickCaptureModal() {
 
   useEffect(() => {
     if (!quickCaptureOpen) return;
+    setItemType("snippet");
+    setFilename("snippet.ts");
+    setLanguage("typescript");
     setFolderId(activeFolderId ?? "");
     setTagsText("");
 
@@ -54,6 +59,17 @@ export function QuickCaptureModal() {
     if (detected) setLanguage(detected);
   };
 
+  const handleItemTypeChange = (nextType: ItemType) => {
+    setItemType(nextType);
+    if (nextType === "secret" && (filename === "snippet.ts" || filename.startsWith("snippet."))) {
+      setLanguage("ini");
+      setFilename(".env");
+    } else if (nextType === "snippet" && filename === ".env") {
+      setLanguage("typescript");
+      setFilename("snippet.ts");
+    }
+  };
+
   const handleSave = async () => {
     const tagNames = tagsText
       .split(",")
@@ -62,8 +78,9 @@ export function QuickCaptureModal() {
 
     await createSnippet({
       folderId: folderId || null,
-      title: title.trim() || "Quick Capture",
+      title: title.trim() || (itemType === "secret" ? "Quick Secret" : "Quick Capture"),
       notes: "",
+      itemType,
       fragments: [
         {
           label: filename.trim() || replaceFilenameExtension("snippet", language),
@@ -97,7 +114,32 @@ export function QuickCaptureModal() {
           <span className="text-[13px] font-semibold tracking-[-0.01em] text-[var(--text-primary)]">
             Quick Capture
           </span>
-          <span className="kbd-cap">Alt Shift S</span>
+          <div className="ml-1 flex items-center rounded-md bg-[var(--bg-input)] p-0.5 border border-[var(--border-hairline)]">
+            <button
+              type="button"
+              onClick={() => handleItemTypeChange("snippet")}
+              className={`pressable inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] ${
+                itemType === "snippet"
+                  ? "bg-[var(--bg-elevated)] text-[var(--text-primary)] font-medium shadow-2xs"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
+              }`}
+            >
+              <Code2 size={11} strokeWidth={1.5} />
+              Snippet
+            </button>
+            <button
+              type="button"
+              onClick={() => handleItemTypeChange("secret")}
+              className={`pressable inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] ${
+                itemType === "secret"
+                  ? "bg-[var(--bg-elevated)] text-[var(--warning)] font-medium shadow-2xs"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
+              }`}
+            >
+              <KeyRound size={11} strokeWidth={1.5} />
+              Secret
+            </button>
+          </div>
         </div>
         <button
           type="button"
@@ -157,7 +199,11 @@ export function QuickCaptureModal() {
           rows={7}
           value={code}
           onChange={(e) => setCode(e.target.value)}
-          placeholder="Paste or write code here..."
+          placeholder={
+            itemType === "secret"
+              ? "Paste API keys, tokens, or .env variables (masked by default)..."
+              : "Paste or write code here..."
+          }
           className="w-full p-3 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] focus:border-[var(--accent)] font-mono text-[12.5px] leading-relaxed text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none resize-none ui-transition"
         />
 

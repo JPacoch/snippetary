@@ -5,6 +5,7 @@ import {
   Copy,
   CopyPlus,
   Filter,
+  KeyRound,
   PanelLeftOpen,
   RotateCcw,
   Search,
@@ -73,6 +74,8 @@ export function SnippetList() {
     switch (activeView) {
       case "favorites":
         return "Favorites";
+      case "secrets":
+        return "Secrets";
       case "uncategorized":
         return "Uncategorized";
       case "trash":
@@ -235,6 +238,7 @@ export function SnippetList() {
         ) : (
           snippets.map((snippet) => {
             const isSelected = snippet.id === selectedSnippetId;
+            const isSecret = snippet.itemType === "secret";
             const primaryFrag = snippet.fragments[0];
             const langDef = getLanguageDef(primaryFrag?.language ?? "plaintext");
             const visibleTags = snippet.tags.slice(0, 2);
@@ -264,9 +268,18 @@ export function SnippetList() {
 
                 {/* Title row */}
                 <div className="flex items-start justify-between gap-2 mb-1.5">
-                  <h3 className="text-[13px] font-medium text-[var(--text-primary)] tracking-[-0.01em] leading-snug line-clamp-1">
-                    {snippet.title || "Untitled Snippet"}
-                  </h3>
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    {isSecret && (
+                      <KeyRound
+                        size={12}
+                        strokeWidth={1.6}
+                        className="text-[var(--warning)] shrink-0"
+                      />
+                    )}
+                    <h3 className="text-[13px] font-medium text-[var(--text-primary)] tracking-[-0.01em] leading-snug line-clamp-1">
+                      {snippet.title || (isSecret ? "Untitled Secret" : "Untitled Snippet")}
+                    </h3>
+                  </div>
                   <div className="flex items-center gap-0.5 shrink-0">
                     {snippet.isFavorite && (
                       <Star
@@ -371,13 +384,19 @@ export function SnippetList() {
                 {/* Metadata row */}
                 <div className="flex items-center justify-between gap-2 text-[11px]">
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-[var(--text-secondary)]">
-                      <span
-                        className="w-1.5 h-1.5 rounded-full shrink-0"
-                        style={{ backgroundColor: langDef.color }}
-                      />
-                      {langDef.shortLabel}
-                    </span>
+                    {isSecret ? (
+                      <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-[var(--warning)]">
+                        SECRET
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-[var(--text-secondary)]">
+                        <span
+                          className="w-1.5 h-1.5 rounded-full shrink-0"
+                          style={{ backgroundColor: langDef.color }}
+                        />
+                        {langDef.shortLabel}
+                      </span>
+                    )}
                     {snippet.fragments.length > 1 && (
                       <span className="text-[10.5px] text-[var(--text-muted)] tabular-nums">
                         · {snippet.fragments.length} files
