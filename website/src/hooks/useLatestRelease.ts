@@ -16,9 +16,9 @@ export interface LatestReleaseInfo {
 }
 
 const DEFAULT_RELEASE: LatestReleaseInfo = {
-  version: "v0.1.0",
+  version: "v1.1",
   installer: {
-    name: "Snippetary_0.1.0_x64-setup.exe",
+    name: "Snippetary_1.1.0_x64-setup.exe",
     url: RELEASES_URL,
     sizeLabel: "3.8 MB",
   },
