@@ -7,9 +7,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:site": "vite --config vite.website.config.ts",
     "build": "tsc && vite build",
+    "build:site": "tsc -p tsconfig.website.json --noEmit && vite build --config vite.website.config.ts",
     "build:win": "tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc --bundles nsis",
     "preview": "vite preview",
+    "preview:site": "vite preview --config vite.website.config.ts",
     "tauri": "tauri",
     "typecheck": "tsc --noEmit"
   },

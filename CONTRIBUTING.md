@@ -37,6 +37,6 @@ npm run build
 ## Guidelines
 
 - **Stay local-first:** Never add telemetry, analytics, or mandatory cloud accounts.
-- **Keep the UI calm:** Favor clean typography, generous spacing, and subtle motion over cluttered toolbars.
+- **Keep the UI calm:** Favor clean typography, generous spacing and subtle motion over cluttered toolbars.
 - **Protect secrets:** Raw values of `secret` items must stay masked by default in the UI and excluded from FTS5 indexing.
 - **Keep commits focused:** Separate database schema changes from UI changes where practical.
