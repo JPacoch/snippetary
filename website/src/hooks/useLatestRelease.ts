@@ -16,15 +16,15 @@ export interface LatestReleaseInfo {
 }
 
 const DEFAULT_RELEASE: LatestReleaseInfo = {
-  version: "v1.1",
+  version: "v1.1.1",
   installer: {
-    name: "Snippetary_1.1.0_x64-setup.exe",
-    url: RELEASES_URL,
+    name: "Snippetary_1.1.1_x64-setup.exe",
+    url: `${RELEASES_URL}/download/Snippetary_1.1.1_x64-setup.exe`,
     sizeLabel: "3.8 MB",
   },
   portable: {
     name: "snippetary.exe",
-    url: RELEASES_URL,
+    url: `${RELEASES_URL}/download/snippetary.exe`,
     sizeLabel: "14 MB",
   },
   releasePageUrl: RELEASES_URL,
@@ -59,16 +59,31 @@ export function useLatestRelease(): LatestReleaseInfo {
 
     async function load() {
       try {
-        const res = await fetch(
+        let data: GitHubReleaseResponse | null = null;
+        const latestRes = await fetch(
           "https://api.github.com/repos/JPacoch/snippetary/releases/latest",
           {
             headers: { Accept: "application/vnd.github+json" },
             signal: controller.signal,
           },
         );
-        if (!res.ok) return;
+        if (latestRes.ok) {
+          data = (await latestRes.json()) as GitHubReleaseResponse;
+        } else {
+          const listRes = await fetch(
+            "https://api.github.com/repos/JPacoch/snippetary/releases?per_page=5",
+            {
+              headers: { Accept: "application/vnd.github+json" },
+              signal: controller.signal,
+            },
+          );
+          if (listRes.ok) {
+            const list = (await listRes.json()) as GitHubReleaseResponse[];
+            data = list.find((r) => Array.isArray(r.assets) && r.assets.length > 0) ?? null;
+          }
+        }
+        if (!data) return;
 
-        const data = (await res.json()) as GitHubReleaseResponse;
         const assets = Array.isArray(data.assets) ? data.assets : [];
 
         const setupAsset = assets.find((a) =>
@@ -92,23 +107,17 @@ export function useLatestRelease(): LatestReleaseInfo {
                 url: setupAsset.browser_download_url,
                 sizeLabel: formatBytes(setupAsset.size) || DEFAULT_RELEASE.installer.sizeLabel,
               }
-            : {
-                ...DEFAULT_RELEASE.installer,
-                url: releasePageUrl,
-              },
+            : DEFAULT_RELEASE.installer,
           portable: portableAsset
             ? {
                 name: portableAsset.name,
                 url: portableAsset.browser_download_url,
                 sizeLabel: formatBytes(portableAsset.size) || DEFAULT_RELEASE.portable.sizeLabel,
               }
-            : {
-                ...DEFAULT_RELEASE.portable,
-                url: releasePageUrl,
-              },
+            : DEFAULT_RELEASE.portable,
         });
       } catch {
-        // Silently keep fallback links if offline or rate-limited
+        // Silently keep direct download fallback links if offline or rate-limited
       }
     }
 

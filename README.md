@@ -97,7 +97,7 @@ npm run build:win
 
 Build outputs:
 - Standalone binary: `target/x86_64-pc-windows-msvc/release/snippetary.exe`
-- Windows installer: `target/x86_64-pc-windows-msvc/release/bundle/nsis/Snippetary_1.1.0_x64-setup.exe`
+- Windows installer: `target/x86_64-pc-windows-msvc/release/bundle/nsis/Snippetary_1.1.1_x64-setup.exe`
 
 ### Running Tests
 

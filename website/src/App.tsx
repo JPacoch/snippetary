@@ -169,6 +169,7 @@ export function App() {
             <div className="flex flex-wrap items-center justify-center gap-3 mb-14">
               <a
                 href={release.installer.url}
+                download={release.installer.name}
                 className="pressable inline-flex items-center gap-2 h-10 px-5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-[13.5px] font-medium shadow-md"
               >
                 <Download size={15} strokeWidth={1.8} />
@@ -333,6 +334,7 @@ export function App() {
                 <div className="space-y-2">
                   <a
                     href={release.installer.url}
+                    download={release.installer.name}
                     className="pressable flex items-center justify-between p-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-strong)] hover:border-[var(--accent)]/60"
                   >
                     <div className="min-w-0 pr-3">
@@ -348,6 +350,7 @@ export function App() {
 
                   <a
                     href={release.portable.url}
+                    download={release.portable.name}
                     className="pressable flex items-center justify-between p-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)]"
                   >
                     <div className="min-w-0 pr-3">
