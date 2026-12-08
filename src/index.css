@@ -1,0 +1,429 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #ffffff;
+  --bg-sidebar: #f7f8fa;
+  --bg-list: #fafbfc;
+  --bg-elevated: #ffffff;
+  --bg-hover: #eceef2;
+  --bg-active: #e6e9f2;
+  --bg-input: #f2f3f6;
+  --border-hairline: rgba(0, 0, 0, 0.08);
+  --border-strong: rgba(0, 0, 0, 0.14);
+  --text-primary: #14151a;
+  --text-secondary: #5c606d;
+  --text-muted: #8a8f9e;
+  --accent: #5e6ad2;
+  --accent-hover: #4e5bc4;
+  --accent-soft: rgba(94, 106, 210, 0.12);
+  --danger: #e5484d;
+  --danger-soft: rgba(229, 72, 77, 0.12);
+  --success: #2ea06b;
+  --warning: #d99b26;
+  --glass-bg: rgba(255, 255, 255, 0.86);
+  --glass-shadow: 0 24px 64px -12px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  --scrollbar-thumb: rgba(0, 0, 0, 0.14);
+  --scrollbar-thumb-hover: rgba(0, 0, 0, 0.28);
+  --ease-apple: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --code-font: "JetBrains Mono", "Cascadia Code", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --ui-font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+}
+
+.dark {
+  --bg-canvas: #0d0e11;
+  --bg-sidebar: #14151a;
+  --bg-list: #111217;
+  --bg-elevated: #171920;
+  --bg-hover: #1e2028;
+  --bg-active: #232634;
+  --bg-input: #181a22;
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --text-primary: #eef0f6;
+  --text-secondary: #9a9fb0;
+  --text-muted: #63687a;
+  --accent: #6c79e0;
+  --accent-hover: #7c89ec;
+  --accent-soft: rgba(108, 121, 224, 0.16);
+  --danger: #ef5f63;
+  --danger-soft: rgba(239, 95, 99, 0.14);
+  --success: #4cb782;
+  --warning: #f2c94c;
+  --glass-bg: rgba(20, 21, 26, 0.86);
+  --glass-shadow: 0 28px 72px -12px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --scrollbar-thumb: rgba(255, 255, 255, 0.12);
+  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.24);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--ui-font);
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+  user-select: none;
+}
+
+input,
+textarea,
+.cm-editor,
+.selectable {
+  user-select: text;
+}
+
+/* Custom thin scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+/* Subtle Apple / Linear micro-interaction defaults */
+.ui-transition {
+  transition:
+    background-color 150ms var(--ease-apple),
+    border-color 150ms var(--ease-apple),
+    color 150ms var(--ease-apple),
+    opacity 180ms var(--ease-apple),
+    transform 160ms var(--ease-apple),
+    box-shadow 180ms var(--ease-apple);
+}
+
+.pressable {
+  transition:
+    background-color 150ms var(--ease-apple),
+    border-color 150ms var(--ease-apple),
+    color 150ms var(--ease-apple),
+    opacity 150ms var(--ease-apple),
+    transform 120ms var(--ease-apple),
+    box-shadow 150ms var(--ease-apple);
+}
+
+.pressable:active:not(:disabled) {
+  transform: scale(0.965);
+}
+
+/* Smooth accordion / collapsible section reveal */
+.collapse-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 210ms var(--ease-apple),
+    opacity 170ms var(--ease-apple);
+}
+
+.collapse-grid[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.collapse-grid > .collapse-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Smooth collapsible sidebar */
+.sidebar-shell {
+  transition:
+    width 240ms var(--ease-apple),
+    opacity 180ms var(--ease-apple),
+    border-color 200ms var(--ease-apple);
+  will-change: width, opacity;
+}
+
+@keyframes backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes backdrop-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.972);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes modal-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes drawer-up-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes drawer-side-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes content-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.anim-backdrop-in {
+  animation: backdrop-in 170ms var(--ease-apple) forwards;
+}
+
+.anim-backdrop-out {
+  animation: backdrop-out 140ms var(--ease-exit) forwards;
+}
+
+.anim-modal-in {
+  animation: modal-in 210ms var(--ease-apple) forwards;
+}
+
+.anim-modal-out {
+  animation: modal-out 135ms var(--ease-exit) forwards;
+}
+
+.anim-popover-in {
+  animation: popover-in 150ms var(--ease-apple) forwards;
+}
+
+.anim-drawer-up {
+  animation: drawer-up-in 210ms var(--ease-apple) forwards;
+}
+
+.anim-drawer-side {
+  animation: drawer-side-in 210ms var(--ease-apple) forwards;
+}
+
+.anim-content-in {
+  animation: content-fade-in 190ms var(--ease-apple) forwards;
+}
+
+.anim-toast-in {
+  animation: toast-in 200ms var(--ease-apple) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-transition,
+  .pressable,
+  .collapse-grid,
+  .sidebar-shell,
+  .anim-backdrop-in,
+  .anim-backdrop-out,
+  .anim-modal-in,
+  .anim-modal-out,
+  .anim-popover-in,
+  .anim-drawer-up,
+  .anim-drawer-side,
+  .anim-content-in,
+  .anim-toast-in {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Translucent modal surface */
+.glass-modal {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  box-shadow: var(--glass-shadow);
+  border: 1px solid var(--border-hairline);
+}
+
+/* Keyboard shortcut cap */
+.kbd-cap {
+  font-family: var(--ui-font);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1;
+  padding: 3px 5px;
+  border-radius: 5px;
+  background: var(--bg-hover);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-secondary);
+}
+
+/* CodeMirror host sizing */
+.cm-editor {
+  height: 100%;
+  font-family: var(--code-font);
+  font-size: 13px;
+  outline: none !important;
+}
+
+.cm-scroller {
+  font-family: var(--code-font) !important;
+  overflow: auto;
+}
+
+/* Rendered Markdown prose inside Notes pane */
+.notes-prose {
+  color: var(--text-primary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.notes-prose h1,
+.notes-prose h2,
+.notes-prose h3 {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin-top: 1em;
+  margin-bottom: 0.45em;
+  color: var(--text-primary);
+}
+
+.notes-prose h1 { font-size: 1.25em; }
+.notes-prose h2 { font-size: 1.1em; }
+.notes-prose h3 { font-size: 1em; }
+.notes-prose h1:first-child,
+.notes-prose h2:first-child,
+.notes-prose h3:first-child {
+  margin-top: 0;
+}
+
+.notes-prose p {
+  margin: 0.5em 0;
+  color: var(--text-secondary);
+}
+
+.notes-prose ul,
+.notes-prose ol {
+  margin: 0.5em 0;
+  padding-left: 1.35em;
+  color: var(--text-secondary);
+}
+
+.notes-prose li {
+  margin: 0.25em 0;
+}
+
+.notes-prose strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.notes-prose code {
+  font-family: var(--code-font);
+  font-size: 0.9em;
+  padding: 1.5px 5px;
+  border-radius: 4px;
+  background: var(--bg-hover);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-primary);
+}
+
+.notes-prose pre {
+  margin: 0.75em 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--bg-sidebar);
+  border: 1px solid var(--border-hairline);
+  overflow-x: auto;
+}
+
+.notes-prose pre code {
+  padding: 0;
+  background: transparent;
+  border: none;
+  font-size: 12px;
+}
+
+.notes-prose blockquote {
+  margin: 0.65em 0;
+  padding: 4px 12px;
+  border-left: 2px solid var(--accent);
+  color: var(--text-secondary);
+  background: var(--accent-soft);
+  border-radius: 0 6px 6px 0;
+}
+
+.notes-prose a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.notes-prose hr {
+  border: none;
+  border-top: 1px solid var(--border-hairline);
+  margin: 1em 0;
+}
