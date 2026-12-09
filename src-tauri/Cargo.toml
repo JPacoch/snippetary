@@ -1,6 +1,6 @@
 [package]
 name = "snippetary"
-version = "1.1.1"
+version = "1.1.2"
 description = "Fast, local-first, privacy-focused desktop code snippet manager"
 authors = ["Snippetary"]
 license = "MIT"

@@ -16,10 +16,10 @@ export interface LatestReleaseInfo {
 }
 
 const DEFAULT_RELEASE: LatestReleaseInfo = {
-  version: "v1.1.1",
+  version: "v1.1.2",
   installer: {
-    name: "Snippetary_1.1.1_x64-setup.exe",
-    url: `${RELEASES_URL}/download/Snippetary_1.1.1_x64-setup.exe`,
+    name: "Snippetary_1.1.2_x64-setup.exe",
+    url: `${RELEASES_URL}/download/Snippetary_1.1.2_x64-setup.exe`,
     sizeLabel: "3.8 MB",
   },
   portable: {
