@@ -212,6 +212,7 @@ interface CodeEditorProps {
   value: string;
   language: string;
   theme: ThemeMode;
+  fontSize?: number;
   readOnly?: boolean;
   onChange: (code: string) => void;
 }
@@ -221,6 +222,7 @@ export function CodeEditor({
   value,
   language,
   theme,
+  fontSize = 13,
   readOnly = false,
   onChange,
 }: CodeEditorProps) {
@@ -228,6 +230,7 @@ export function CodeEditor({
   const viewRef = useRef<EditorView | null>(null);
   const languageCompartment = useRef(new Compartment());
   const themeCompartment = useRef(new Compartment());
+  const fontSizeCompartment = useRef(new Compartment());
   const readOnlyCompartment = useRef(new Compartment());
   const onChangeRef = useRef(onChange);
   const lastFragmentKeyRef = useRef(fragmentKey);
@@ -271,6 +274,11 @@ export function CodeEditor({
           theme === "dark"
             ? [linearDarkTheme, syntaxHighlighting(linearDarkHighlight)]
             : [linearLightTheme, syntaxHighlighting(linearLightHighlight)],
+        ),
+        fontSizeCompartment.current.of(
+          EditorView.theme({
+            "&": { fontSize: `${fontSize}px` },
+          }),
         ),
         readOnlyCompartment.current.of(EditorState.readOnly.of(readOnly)),
         EditorView.updateListener.of((update) => {
@@ -326,6 +334,18 @@ export function CodeEditor({
       ),
     });
   }, [theme]);
+
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view) return;
+    view.dispatch({
+      effects: fontSizeCompartment.current.reconfigure(
+        EditorView.theme({
+          "&": { fontSize: `${fontSize}px` },
+        }),
+      ),
+    });
+  }, [fontSize]);
 
   useEffect(() => {
     const view = viewRef.current;

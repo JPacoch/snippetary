@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Sidebar } from "./components/Sidebar";
 import { SnippetList } from "./components/SnippetList";
 import { EditorPane } from "./components/EditorPane";
@@ -6,11 +6,30 @@ import { CommandPalette } from "./components/CommandPalette";
 import { QuickCaptureModal } from "./components/QuickCaptureModal";
 import { ShortcutsModal } from "./components/ShortcutsModal";
 import { ToastContainer } from "./components/ToastContainer";
-import { useSnippetStore } from "./store/useSnippetStore";
+import { ResizeHandle } from "./components/ResizeHandle";
+import { DEFAULT_LAYOUT, useSnippetStore } from "./store/useSnippetStore";
 import { isTauriRuntime } from "./lib/ipc";
 
 export function App() {
-  const initialize = useSnippetStore((s) => s.initialize);
+  const {
+    initialize,
+    sidebarCollapsed,
+    sidebarWidth,
+    listWidth,
+    setSidebarWidth,
+    setListWidth,
+    setIsResizingPane,
+  } = useSnippetStore();
+
+  const [viewportWidth, setViewportWidth] = useState(
+    typeof window !== "undefined" ? window.innerWidth : 1280,
+  );
+
+  useEffect(() => {
+    const onResize = () => setViewportWidth(window.innerWidth);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   useEffect(() => {
     void initialize();
@@ -109,10 +128,46 @@ export function App() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  // Keep at least 360px reserved for the editor pane on narrower windows
+  const maxSidebarAllowed = Math.max(
+    180,
+    Math.min(340, viewportWidth - listWidth - 360),
+  );
+  const effectiveSidebarWidth = sidebarCollapsed
+    ? 0
+    : Math.min(sidebarWidth, maxSidebarAllowed);
+  const maxListAllowed = Math.max(
+    230,
+    Math.min(440, viewportWidth - effectiveSidebarWidth - 360),
+  );
+  const effectiveListWidth = Math.min(listWidth, maxListAllowed);
+
   return (
     <div className="h-screen w-screen flex overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      <Sidebar />
-      <SnippetList />
+      <Sidebar widthPx={effectiveSidebarWidth} />
+      {!sidebarCollapsed && (
+        <ResizeHandle
+          orientation="vertical"
+          ariaLabel="Resize sidebar pane"
+          value={effectiveSidebarWidth}
+          min={180}
+          max={maxSidebarAllowed}
+          onResize={setSidebarWidth}
+          onReset={() => setSidebarWidth(DEFAULT_LAYOUT.sidebarWidth)}
+          onDraggingChange={setIsResizingPane}
+        />
+      )}
+      <SnippetList widthPx={effectiveListWidth} />
+      <ResizeHandle
+        orientation="vertical"
+        ariaLabel="Resize snippet list pane"
+        value={effectiveListWidth}
+        min={230}
+        max={maxListAllowed}
+        onResize={setListWidth}
+        onReset={() => setListWidth(DEFAULT_LAYOUT.listWidth)}
+        onDraggingChange={setIsResizingPane}
+      />
       <EditorPane />
 
       <CommandPalette />

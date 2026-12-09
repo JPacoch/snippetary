@@ -27,6 +27,7 @@ interface NotesDrawerProps {
   notes: string;
   mode: NotesMode;
   layout: NotesLayout;
+  sizePx: number;
   readOnly?: boolean;
   onChange: (value: string) => void;
   onModeChange: (mode: NotesMode) => void;
@@ -38,6 +39,7 @@ export function NotesDrawer({
   notes,
   mode,
   layout,
+  sizePx,
   readOnly = false,
   onChange,
   onModeChange,
@@ -54,10 +56,11 @@ export function NotesDrawer({
 
   return (
     <div
+      style={isSide ? { width: `${sizePx}px` } : { height: `${sizePx}px` }}
       className={`flex flex-col bg-[var(--bg-sidebar)] shrink-0 ${
         isSide
-          ? "anim-drawer-side w-[320px] h-full border-l border-[var(--border-hairline)]"
-          : "anim-drawer-up h-[210px] w-full border-t border-[var(--border-hairline)]"
+          ? "anim-drawer-side h-full border-l border-[var(--border-hairline)]"
+          : "anim-drawer-up w-full border-t border-[var(--border-hairline)]"
       }`}
     >
       {/* Notes Toolbar */}

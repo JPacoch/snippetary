@@ -89,7 +89,7 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+    <div className="min-h-screen flex flex-col overflow-x-clip bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       {/* Minimal Sticky Frosted Glass Header */}
       <header className="glass-nav sticky top-0 z-40 border-b border-[var(--border-hairline)]">
         <div className="max-w-[1080px] mx-auto px-5 h-14 flex items-center justify-between gap-4">
@@ -156,21 +156,21 @@ export function App() {
 
       <main id="top" className="flex-1">
         {/* Hero Section */}
-        <section className="max-w-[1080px] mx-auto px-5 pt-16 pb-20 sm:pt-24 sm:pb-28">
+        <section className="max-w-[1080px] mx-auto px-4 sm:px-5 pt-12 pb-16 sm:pt-24 sm:pb-28">
           <div className="max-w-[680px] mx-auto text-center">
-            <h1 className="text-[38px] sm:text-[54px] font-semibold tracking-[-0.04em] leading-[1.06] text-[var(--text-primary)] mb-5">
-              Code snippets and secrets, at the speed of thought.
+            <h1 className="text-[32px] sm:text-[54px] font-semibold tracking-[-0.04em] leading-[1.08] sm:leading-[1.06] text-[var(--text-primary)] mb-4 sm:mb-5">
+              Code snippets and secrets on your device.
             </h1>
 
-            <p className="text-[15.5px] sm:text-[17px] text-[var(--text-secondary)] leading-relaxed max-w-[560px] mx-auto mb-9">
+            <p className="text-[15px] sm:text-[17px] text-[var(--text-secondary)] leading-relaxed max-w-[560px] mx-auto mb-7 sm:mb-9">
               A calm, local-first desktop app built with Tauri v2, CodeMirror 6 and SQLite FTS5. Zero accounts, zero telemetry, 100% offline.
             </p>
 
-            <div className="flex flex-wrap items-center justify-center gap-3 mb-14">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 sm:gap-3 mb-10 sm:mb-14">
               <a
                 href={release.installer.url}
                 download={release.installer.name}
-                className="pressable inline-flex items-center gap-2 h-10 px-5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-[13.5px] font-medium shadow-md"
+                className="pressable inline-flex items-center justify-center gap-2 h-10 px-5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-[13.5px] font-medium shadow-md"
               >
                 <Download size={15} strokeWidth={1.8} />
                 <span>Download for Windows</span>
@@ -179,7 +179,7 @@ export function App() {
                 href={REPO_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="pressable inline-flex items-center gap-2 h-10 px-5 rounded-xl bg-[var(--bg-sidebar)] border border-[var(--border-strong)] hover:bg-[var(--bg-hover)] text-[var(--text-primary)] text-[13.5px] font-medium"
+                className="pressable inline-flex items-center justify-center gap-2 h-10 px-5 rounded-xl bg-[var(--bg-sidebar)] border border-[var(--border-strong)] hover:bg-[var(--bg-hover)] text-[var(--text-primary)] text-[13.5px] font-medium"
               >
                 <Github size={15} strokeWidth={1.6} />
                 <span>Source on GitHub</span>
@@ -454,7 +454,7 @@ export function App() {
         </section>
       </main>
 
-      {/* Architectural Techy Footer with Stylized Wireframe Logo */}
+      {/* Clean Architectural Footer (zero overlapping elements across all viewports) */}
       <footer className="relative overflow-hidden border-t border-[var(--border-hairline)] bg-[var(--bg-sidebar)]/70">
         {/* Subtle centered indigo top edge highlight */}
         <div
@@ -466,176 +466,194 @@ export function App() {
           }}
         />
 
-        {/* Ambient radial glow */}
+        {/* Soft ambient radial atmosphere */}
         <div
-          className="pointer-events-none absolute -bottom-24 right-12 w-80 h-80 rounded-full blur-3xl opacity-15"
+          className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[480px] h-48 rounded-full blur-3xl opacity-10"
           style={{
-            background: "radial-gradient(circle, var(--accent) 0%, transparent 70%)",
+            background: "radial-gradient(ellipse at center, var(--accent) 0%, transparent 70%)",
           }}
         />
 
-        {/* Subtle geometric wireframe outline of the coding-slash squircle logo */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 220 220"
-          fill="none"
-          className="pointer-events-none select-none absolute -right-6 -bottom-10 w-[230px] h-[230px] text-[var(--accent)] opacity-[0.14]"
-        >
-          <defs>
-            <linearGradient id="footer-wire-grad" x1="20" y1="20" x2="200" y2="200" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="currentColor" stopOpacity="0.95" />
-              <stop offset="100%" stopColor="currentColor" stopOpacity="0.15" />
-            </linearGradient>
-          </defs>
-          {/* Architectural alignment ticks */}
-          <line x1="110" y1="8" x2="110" y2="212" stroke="currentColor" strokeOpacity="0.22" strokeDasharray="3 5" />
-          <line x1="8" y1="110" x2="212" y2="110" stroke="currentColor" strokeOpacity="0.22" strokeDasharray="3 5" />
-          {/* Outer concentric squircle halo */}
-          <rect
-            x="22"
-            y="22"
-            width="176"
-            height="176"
-            rx="46"
-            stroke="url(#footer-wire-grad)"
-            strokeWidth="1"
-            strokeDasharray="4 4"
-          />
-          {/* Primary squircle outline */}
-          <rect
-            x="38"
-            y="38"
-            width="144"
-            height="144"
-            rx="38"
-            stroke="url(#footer-wire-grad)"
-            strokeWidth="1.5"
-          />
-          {/* Coding slash outline */}
-          <path
-            d="M126 71L94 149"
-            stroke="url(#footer-wire-grad)"
-            strokeWidth="12"
-            strokeLinecap="round"
-            fill="none"
-          />
-          <path
-            d="M126 71L94 149"
-            stroke="var(--bg-sidebar)"
-            strokeWidth="9"
-            strokeLinecap="round"
-          />
-        </svg>
-
-        <div className="relative max-w-[1080px] mx-auto px-5 pt-12 pb-8">
-          <div className="grid grid-cols-1 md:grid-cols-[1.5fr_1fr_1fr] gap-10 pb-10 border-b border-[var(--border-hairline)]">
+        {/* Main Footer Band */}
+        <div className="relative max-w-[1080px] mx-auto px-5 py-10 md:py-12">
+          <div className="flex flex-col md:grid md:grid-cols-[1.4fr_0.9fr_1fr] lg:grid-cols-[1.4fr_0.9fr_1fr_auto] md:gap-10">
             {/* Brand Column */}
-            <div className="space-y-3.5 max-w-[320px]">
-              <a href="#top" className="inline-flex items-center gap-2.5 group">
-                <span className="p-0.5 rounded-[9px] border border-[var(--accent)]/35 bg-[var(--accent-soft)]">
-                  <AppLogo size={24} className="rounded-[6px]" />
-                </span>
-                <span className="font-semibold text-[15px] tracking-[-0.025em] text-[var(--text-primary)]">
-                  Snippetary
-                </span>
-              </a>
-              <p className="text-[12.5px] text-[var(--text-secondary)] leading-relaxed">
-                Local-first code snippets and masked secrets crafted for speed, focus and complete ownership of your data.
-              </p>
+            <div className="pb-7 border-b border-[var(--border-hairline)] md:pb-0 md:border-b-0">
+              <div className="flex items-start justify-between gap-4">
+                <div className="space-y-3 max-w-[300px]">
+                  <a href="#top" className="inline-flex items-center gap-2.5 group">
+                    <span className="p-0.5 rounded-[9px] border border-[var(--accent)]/35 bg-[var(--accent-soft)]">
+                      <AppLogo size={24} className="rounded-[6px]" />
+                    </span>
+                    <span className="font-semibold text-[15px] tracking-[-0.025em] text-[var(--text-primary)]">
+                      Snippetary
+                    </span>
+                  </a>
+                  <p className="text-[12.5px] text-[var(--text-secondary)] leading-relaxed">
+                    Local-first code snippets and masked secrets crafted for speed, focus and complete ownership of your data.
+                  </p>
+                </div>
 
+                {/* Compact non-overlapping blueprint mark on mobile */}
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 120 120"
+                  fill="none"
+                  className="md:hidden shrink-0 w-[56px] h-[56px] text-[var(--accent)] opacity-35"
+                >
+                  <rect x="8" y="8" width="104" height="104" rx="28" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1" strokeDasharray="3 3" />
+                  <rect x="18" y="18" width="84" height="84" rx="22" stroke="currentColor" strokeWidth="1.5" />
+                  <path d="M70 36L50 84" stroke="currentColor" strokeWidth="7" strokeLinecap="round" />
+                </svg>
+              </div>
             </div>
 
-            {/* Product Links */}
-            <div className="space-y-3">
-              <div className="text-[11px] font-medium uppercase tracking-[0.07em] text-[var(--text-muted)]">
-                Product
+            {/* Balanced 2-Column Mobile Directory (unwraps into desktop grid via md:contents) */}
+            <div className="grid grid-cols-2 gap-6 pt-7 md:pt-0 md:contents">
+              {/* Product Links */}
+              <div className="space-y-3">
+                <div className="text-[11px] font-medium uppercase tracking-[0.07em] text-[var(--text-muted)]">
+                  Product
+                </div>
+                <ul className="space-y-2.5 md:space-y-2 text-[13px] md:text-[12.5px] text-[var(--text-secondary)] list-none p-0 m-0">
+                  <li>
+                    <a href="#preview" className="hover:text-[var(--text-primary)] ui-transition">
+                      Interactive Preview
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#features" className="hover:text-[var(--text-primary)] ui-transition">
+                      Features
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#shortcuts" className="hover:text-[var(--text-primary)] ui-transition">
+                      Keyboard Shortcuts
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#download" className="hover:text-[var(--text-primary)] ui-transition">
+                      Download
+                    </a>
+                  </li>
+                </ul>
               </div>
-              <ul className="space-y-2 text-[12.5px] text-[var(--text-secondary)] list-none p-0 m-0">
-                <li>
-                  <a href="#preview" className="hover:text-[var(--text-primary)] ui-transition">
-                    Interactive Preview
-                  </a>
-                </li>
-                <li>
-                  <a href="#features" className="hover:text-[var(--text-primary)] ui-transition">
-                    Features
-                  </a>
-                </li>
-                <li>
-                  <a href="#shortcuts" className="hover:text-[var(--text-primary)] ui-transition">
-                    Keyboard Shortcuts
-                  </a>
-                </li>
-                <li>
-                  <a href="#download" className="hover:text-[var(--text-primary)] ui-transition">
-                    Download
-                  </a>
-                </li>
-              </ul>
+
+              {/* Open Source Links */}
+              <div className="space-y-3">
+                <div className="text-[11px] font-medium uppercase tracking-[0.07em] text-[var(--text-muted)]">
+                  Open Source
+                </div>
+                <ul className="space-y-2.5 md:space-y-2 text-[13px] md:text-[12.5px] text-[var(--text-secondary)] list-none p-0 m-0">
+                  <li>
+                    <a
+                      href={REPO_URL}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="hover:text-[var(--text-primary)] ui-transition"
+                    >
+                      GitHub Repository
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={release.releasePageUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="hover:text-[var(--text-primary)] ui-transition"
+                    >
+                      Releases &amp; Checksums
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={`${REPO_URL}/blob/main/CONTRIBUTING.md`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="hover:text-[var(--text-primary)] ui-transition"
+                    >
+                      Contributing
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={`${REPO_URL}/blob/main/SECURITY.md`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="hover:text-[var(--text-primary)] ui-transition"
+                    >
+                      Security Policy
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={`${REPO_URL}/blob/main/LICENSE`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="hover:text-[var(--text-primary)] ui-transition"
+                    >
+                      MIT License
+                    </a>
+                  </li>
+                </ul>
+              </div>
             </div>
 
-            {/* Open Source Links */}
-            <div className="space-y-3">
-              <div className="text-[11px] font-medium uppercase tracking-[0.07em] text-[var(--text-muted)]">
-                Open Source
+            {/* Dedicated Blueprint Wireframe Emblem Cell on Desktop (never overlaps divider or text) */}
+            <div className="hidden lg:flex items-center justify-end pl-4">
+              <div className="relative flex items-center justify-center">
+                <div
+                  className="pointer-events-none absolute inset-4 rounded-full blur-2xl opacity-25"
+                  style={{ background: "var(--accent)" }}
+                />
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 220 220"
+                  fill="none"
+                  className="relative select-none w-[144px] h-[144px] text-[var(--accent)] opacity-30"
+                >
+                  <defs>
+                    <linearGradient id="footer-wire-grad" x1="24" y1="24" x2="196" y2="196" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stopColor="currentColor" stopOpacity="1" />
+                      <stop offset="100%" stopColor="currentColor" stopOpacity="0.25" />
+                    </linearGradient>
+                  </defs>
+                  <line x1="110" y1="10" x2="110" y2="210" stroke="currentColor" strokeOpacity="0.28" strokeDasharray="3 5" />
+                  <line x1="10" y1="110" x2="210" y2="110" stroke="currentColor" strokeOpacity="0.28" strokeDasharray="3 5" />
+                  <rect
+                    x="22"
+                    y="22"
+                    width="176"
+                    height="176"
+                    rx="46"
+                    stroke="url(#footer-wire-grad)"
+                    strokeWidth="1"
+                    strokeDasharray="4 4"
+                  />
+                  <rect
+                    x="38"
+                    y="38"
+                    width="144"
+                    height="144"
+                    rx="38"
+                    stroke="url(#footer-wire-grad)"
+                    strokeWidth="1.6"
+                  />
+                  <path
+                    d="M126 71L94 149"
+                    stroke="url(#footer-wire-grad)"
+                    strokeWidth="12"
+                    strokeLinecap="round"
+                  />
+                </svg>
               </div>
-              <ul className="space-y-2 text-[12.5px] text-[var(--text-secondary)] list-none p-0 m-0">
-                <li>
-                  <a
-                    href={REPO_URL}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="hover:text-[var(--text-primary)] ui-transition"
-                  >
-                    GitHub Repository
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href={release.releasePageUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="hover:text-[var(--text-primary)] ui-transition"
-                  >
-                    Releases &amp; Checksums
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href={`${REPO_URL}/blob/main/CONTRIBUTING.md`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="hover:text-[var(--text-primary)] ui-transition"
-                  >
-                    Contributing
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href={`${REPO_URL}/blob/main/SECURITY.md`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="hover:text-[var(--text-primary)] ui-transition"
-                  >
-                    Security Policy
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href={`${REPO_URL}/blob/main/LICENSE`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="hover:text-[var(--text-primary)] ui-transition"
-                  >
-                    MIT License
-                  </a>
-                </li>
-              </ul>
             </div>
           </div>
+        </div>
 
-          {/* Bottom Craft Row */}
-          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[12px] text-[var(--text-muted)]">
+        {/* Full-Width Bottom Craft Bar */}
+        <div className="border-t border-[var(--border-hairline)]">
+          <div className="max-w-[1080px] mx-auto px-5 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
             <span>
               Built by{" "}
               <a

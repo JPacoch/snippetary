@@ -45,7 +45,11 @@ function buildFolderTree(folders: Folder[]): FolderNode[] {
   return roots;
 }
 
-export function Sidebar() {
+interface SidebarProps {
+  widthPx: number;
+}
+
+export function Sidebar({ widthPx }: SidebarProps) {
   const {
     folders,
     tags,
@@ -55,6 +59,7 @@ export function Sidebar() {
     activeTagId,
     theme,
     sidebarCollapsed,
+    isResizingPane,
     newFolderRequestNonce,
     setView,
     setFolderFilter,
@@ -289,15 +294,22 @@ export function Sidebar() {
 
   return (
     <aside
+      style={{
+        width: sidebarCollapsed ? 0 : `${widthPx}px`,
+        transition: isResizingPane ? "none" : undefined,
+      }}
       className={`sidebar-shell shrink-0 h-full overflow-hidden bg-[var(--bg-sidebar)] select-none ${
         sidebarCollapsed
-          ? "w-0 opacity-0 border-r-0 pointer-events-none"
-          : "w-[220px] opacity-100 border-r border-[var(--border-hairline)]"
+          ? "opacity-0 border-r-0 pointer-events-none"
+          : "opacity-100 border-r border-[var(--border-hairline)]"
       }`}
       aria-label="Sidebar navigation"
       aria-hidden={sidebarCollapsed}
     >
-      <div className="w-[220px] h-full flex flex-col">
+      <div
+        style={{ width: `${Math.max(widthPx, 180)}px` }}
+        className="h-full flex flex-col"
+      >
         {/* App Header */}
         <div className="h-12 px-3 flex items-center justify-between border-b border-[var(--border-hairline)]">
           <div className="flex items-center gap-2 min-w-0">
@@ -533,7 +545,7 @@ export function Sidebar() {
             </button>
 
             {menuOpen && (
-              <div className="anim-popover-in absolute left-2 bottom-11 w-48 rounded-lg glass-modal py-1 z-40">
+              <div className="anim-popover-in absolute left-2 bottom-11 w-48 rounded-lg menu-surface py-1 z-40">
                 <button
                   type="button"
                   onClick={() => {

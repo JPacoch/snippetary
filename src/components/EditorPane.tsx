@@ -31,7 +31,18 @@ import { CodeEditor } from "./CodeEditor";
 import { TagInput } from "./TagInput";
 import { NotesDrawer } from "./NotesDrawer";
 import { WelcomeScreen } from "./WelcomeScreen";
+import { CustomSelect, type SelectOption } from "./CustomSelect";
+import { LayoutPopover } from "./LayoutPopover";
+import { ResizeHandle } from "./ResizeHandle";
+import { DEFAULT_LAYOUT } from "../store/useSnippetStore";
 import type { Fragment } from "../types/snippet";
+
+const LANGUAGE_OPTIONS: SelectOption[] = LANGUAGES.map((l) => ({
+  value: l.id,
+  label: l.label,
+  color: l.color,
+  badge: l.shortLabel,
+}));
 
 interface DraftState {
   snippetId: string;
@@ -53,6 +64,11 @@ export function EditorPane() {
     notesOpen,
     notesMode,
     notesLayout,
+    notesBottomHeight,
+    notesSideWidth,
+    editorWidthMode,
+    editorMaxWidth,
+    editorFontSize,
     theme,
     setActiveFragmentId,
     updateSnippet,
@@ -63,6 +79,8 @@ export function EditorPane() {
     setNotesOpen,
     setNotesMode,
     setNotesLayout,
+    setNotesBottomHeight,
+    setNotesSideWidth,
     pushToast,
   } = useSnippetStore();
 
@@ -274,12 +292,25 @@ export function EditorPane() {
 
   const activeLangDef = getLanguageDef(activeFragment.language);
   const lineCount = activeFragment.code ? activeFragment.code.split("\n").length : 1;
+  const folderOptions: SelectOption[] = [
+    { value: "", label: "Uncategorized" },
+    ...folders.map((f) => ({ value: f.id, label: f.name })),
+  ];
+  const isFocusedWidth = editorWidthMode === "focused";
 
   return (
     <main
       key={draft.snippetId}
       className="anim-content-in flex-1 min-w-0 h-full flex flex-col bg-[var(--bg-canvas)]"
     >
+      <div
+        style={isFocusedWidth ? { maxWidth: `${editorMaxWidth}px` } : undefined}
+        className={`w-full h-full flex flex-col min-w-0 ${
+          isFocusedWidth
+            ? "mx-auto border-x border-[var(--border-hairline)] shadow-xs"
+            : ""
+        }`}
+      >
       {/* Deleted banner */}
       {isDeleted && (
         <div className="px-5 py-2 bg-[var(--danger-soft)] border-b border-[var(--border-hairline)] flex items-center justify-between">
@@ -343,31 +374,27 @@ export function EditorPane() {
                     : ""}
             </span>
 
-            {/* Folder Selector Pill */}
-            <label
-              className="pressable inline-flex items-center gap-1.5 px-2.5 h-7 rounded-md bg-[var(--bg-sidebar)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] text-[11.5px] text-[var(--text-secondary)] cursor-pointer"
+            {/* Folder Selector Pill (Custom Dropdown) */}
+            <CustomSelect
+              value={draft.folderId ?? ""}
+              options={folderOptions}
+              onChange={(val) =>
+                scheduleAutoSave({ ...draft, folderId: val || null }, true)
+              }
+              ariaLabel="Move snippet to folder"
+              leadingIcon={<FolderIcon size={12} strokeWidth={1.5} />}
+              disabled={isDeleted}
+              searchable={folderOptions.length > 6}
+              searchPlaceholder="Find folder..."
+              align="right"
+              size="sm"
+              triggerClassName="bg-[var(--bg-sidebar)] border-[var(--border-hairline)] hover:border-[var(--border-strong)] text-[var(--text-secondary)] max-w-[144px]"
+              menuClassName="w-[196px]"
               title="Move to folder"
-            >
-              <FolderIcon size={12} strokeWidth={1.5} className="text-[var(--text-muted)] shrink-0" />
-              <select
-                disabled={isDeleted}
-                value={draft.folderId ?? ""}
-                onChange={(e) => {
-                  const val = e.target.value || null;
-                  scheduleAutoSave({ ...draft, folderId: val }, true);
-                }}
-                className="appearance-none bg-transparent outline-none cursor-pointer max-w-[110px] truncate text-[11.5px] text-[var(--text-secondary)]"
-              >
-                <option value="" className="bg-[var(--bg-elevated)]">
-                  Uncategorized
-                </option>
-                {folders.map((f) => (
-                  <option key={f.id} value={f.id} className="bg-[var(--bg-elevated)]">
-                    {f.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            />
+
+            {/* Workspace & Pane Layout Control */}
+            <LayoutPopover />
 
             {/* Favorite toggle */}
             <button
@@ -405,7 +432,7 @@ export function EditorPane() {
               </button>
 
               {actionsMenuOpen && (
-                <div className="anim-popover-in absolute right-0 top-full mt-1.5 w-48 rounded-lg glass-modal py-1 z-30">
+                <div className="anim-popover-in absolute right-0 top-full mt-1.5 w-48 rounded-lg menu-surface py-1 z-30">
                   {!isDeleted && (
                     <button
                       type="button"
@@ -593,25 +620,21 @@ export function EditorPane() {
             </button>
           )}
 
-          <label className="pressable inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] cursor-pointer">
-            <span
-              className="w-2 h-2 rounded-full shrink-0"
-              style={{ backgroundColor: activeLangDef.color }}
-            />
-            <select
-              disabled={isDeleted}
-              value={activeFragment.language}
-              onChange={(e) => handleLanguageChange(e.target.value)}
-              aria-label="Fragment syntax language"
-              className="appearance-none bg-transparent text-[11.5px] text-[var(--text-primary)] outline-none cursor-pointer pr-1"
-            >
-              {LANGUAGES.map((lang) => (
-                <option key={lang.id} value={lang.id} className="bg-[var(--bg-elevated)]">
-                  {lang.label}
-                </option>
-              ))}
-            </select>
-          </label>
+          <CustomSelect
+            value={activeFragment.language}
+            options={LANGUAGE_OPTIONS}
+            onChange={handleLanguageChange}
+            ariaLabel="Fragment syntax language"
+            leadingDotColor={activeLangDef.color}
+            disabled={isDeleted}
+            searchable
+            searchPlaceholder="Search language..."
+            align="right"
+            size="sm"
+            triggerClassName="bg-[var(--bg-canvas)] border-[var(--border-hairline)] hover:border-[var(--border-strong)] text-[var(--text-primary)] min-w-[116px] max-w-[152px]"
+            menuClassName="w-[216px]"
+            title="Fragment syntax language"
+          />
 
           <button
             type="button"
@@ -707,6 +730,7 @@ export function EditorPane() {
               value={activeFragment.code}
               language={activeFragment.language}
               theme={theme}
+              fontSize={editorFontSize}
               readOnly={isDeleted}
               onChange={(code) => updateActiveFragment({ code })}
             />
@@ -714,16 +738,35 @@ export function EditorPane() {
         </div>
 
         {notesOpen && (
-          <NotesDrawer
-            notes={draft.notes}
-            mode={notesMode}
-            layout={notesLayout}
-            readOnly={isDeleted}
-            onChange={(notes) => scheduleAutoSave({ ...draft, notes })}
-            onModeChange={setNotesMode}
-            onLayoutChange={setNotesLayout}
-            onClose={() => setNotesOpen(false)}
-          />
+          <>
+            <ResizeHandle
+              orientation={notesLayout === "side" ? "vertical" : "horizontal"}
+              ariaLabel="Resize Markdown notes drawer"
+              value={notesLayout === "side" ? notesSideWidth : notesBottomHeight}
+              min={notesLayout === "side" ? 240 : 140}
+              max={notesLayout === "side" ? 520 : 440}
+              invert
+              onResize={
+                notesLayout === "side" ? setNotesSideWidth : setNotesBottomHeight
+              }
+              onReset={() =>
+                notesLayout === "side"
+                  ? setNotesSideWidth(DEFAULT_LAYOUT.notesSideWidth)
+                  : setNotesBottomHeight(DEFAULT_LAYOUT.notesBottomHeight)
+              }
+            />
+            <NotesDrawer
+              notes={draft.notes}
+              mode={notesMode}
+              layout={notesLayout}
+              sizePx={notesLayout === "side" ? notesSideWidth : notesBottomHeight}
+              readOnly={isDeleted}
+              onChange={(notes) => scheduleAutoSave({ ...draft, notes })}
+              onModeChange={setNotesMode}
+              onLayoutChange={setNotesLayout}
+              onClose={() => setNotesOpen(false)}
+            />
+          </>
         )}
       </div>
 
@@ -734,9 +777,11 @@ export function EditorPane() {
           <span>
             {lineCount} {lineCount === 1 ? "line" : "lines"}
           </span>
+          {isFocusedWidth && <span>Focused ({editorMaxWidth}px)</span>}
         </div>
         <span>Local SQLite</span>
       </footer>
+      </div>
     </main>
   );
 }

@@ -15,6 +15,64 @@ import type {
   UpdateSnippetInput,
 } from "../types/snippet";
 
+export type EditorWidthMode = "full" | "focused";
+
+export interface LayoutPreferences {
+  sidebarWidth: number;
+  listWidth: number;
+  notesBottomHeight: number;
+  notesSideWidth: number;
+  editorWidthMode: EditorWidthMode;
+  editorMaxWidth: number;
+  editorFontSize: number;
+}
+
+export const DEFAULT_LAYOUT: LayoutPreferences = {
+  sidebarWidth: 220,
+  listWidth: 292,
+  notesBottomHeight: 210,
+  notesSideWidth: 320,
+  editorWidthMode: "full",
+  editorMaxWidth: 960,
+  editorFontSize: 13,
+};
+
+const LAYOUT_STORAGE_KEY = "snippetary.layout.v1";
+
+function loadLayoutPrefs(): LayoutPreferences {
+  try {
+    const raw = localStorage.getItem(LAYOUT_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<LayoutPreferences>;
+      return {
+        sidebarWidth: clampNum(parsed.sidebarWidth, 180, 340, DEFAULT_LAYOUT.sidebarWidth),
+        listWidth: clampNum(parsed.listWidth, 230, 440, DEFAULT_LAYOUT.listWidth),
+        notesBottomHeight: clampNum(parsed.notesBottomHeight, 140, 440, DEFAULT_LAYOUT.notesBottomHeight),
+        notesSideWidth: clampNum(parsed.notesSideWidth, 240, 520, DEFAULT_LAYOUT.notesSideWidth),
+        editorWidthMode: parsed.editorWidthMode === "focused" ? "focused" : "full",
+        editorMaxWidth: clampNum(parsed.editorMaxWidth, 680, 1440, DEFAULT_LAYOUT.editorMaxWidth),
+        editorFontSize: clampNum(parsed.editorFontSize, 11, 17, DEFAULT_LAYOUT.editorFontSize),
+      };
+    }
+  } catch {
+    // fallback to defaults
+  }
+  return { ...DEFAULT_LAYOUT };
+}
+
+function saveLayoutPrefs(prefs: LayoutPreferences) {
+  try {
+    localStorage.setItem(LAYOUT_STORAGE_KEY, JSON.stringify(prefs));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function clampNum(val: unknown, min: number, max: number, fallback: number): number {
+  if (typeof val !== "number" || !Number.isFinite(val)) return fallback;
+  return Math.max(min, Math.min(max, Math.round(val)));
+}
+
 export interface ToastMessage {
   id: string;
   text: string;
@@ -48,6 +106,14 @@ interface SnippetStore {
   // UI chrome
   theme: ThemeMode;
   sidebarCollapsed: boolean;
+  sidebarWidth: number;
+  listWidth: number;
+  notesBottomHeight: number;
+  notesSideWidth: number;
+  editorWidthMode: EditorWidthMode;
+  editorMaxWidth: number;
+  editorFontSize: number;
+  isResizingPane: boolean;
   commandPaletteOpen: boolean;
   quickCaptureOpen: boolean;
   shortcutsModalOpen: boolean;
@@ -87,6 +153,15 @@ interface SnippetStore {
 
   toggleTheme: () => void;
   toggleSidebar: () => void;
+  setSidebarWidth: (width: number) => void;
+  setListWidth: (width: number) => void;
+  setNotesBottomHeight: (height: number) => void;
+  setNotesSideWidth: (width: number) => void;
+  setEditorWidthMode: (mode: EditorWidthMode) => void;
+  setEditorMaxWidth: (width: number) => void;
+  setEditorFontSize: (size: number) => void;
+  setIsResizingPane: (resizing: boolean) => void;
+  resetLayout: () => void;
   setNotesOpen: (open: boolean) => void;
   setNotesMode: (mode: NotesMode) => void;
   setNotesLayout: (layout: NotesLayout) => void;
@@ -118,6 +193,8 @@ function applyThemeToDom(theme: ThemeMode) {
   }
 }
 
+const initialLayout = loadLayoutPrefs();
+
 export const useSnippetStore = create<SnippetStore>((set, get) => ({
   snippets: [],
   folders: [],
@@ -141,6 +218,14 @@ export const useSnippetStore = create<SnippetStore>((set, get) => ({
 
   theme: getInitialTheme(),
   sidebarCollapsed: false,
+  sidebarWidth: initialLayout.sidebarWidth,
+  listWidth: initialLayout.listWidth,
+  notesBottomHeight: initialLayout.notesBottomHeight,
+  notesSideWidth: initialLayout.notesSideWidth,
+  editorWidthMode: initialLayout.editorWidthMode,
+  editorMaxWidth: initialLayout.editorMaxWidth,
+  editorFontSize: initialLayout.editorFontSize,
+  isResizingPane: false,
   commandPaletteOpen: false,
   quickCaptureOpen: false,
   shortcutsModalOpen: false,
@@ -465,6 +550,109 @@ export const useSnippetStore = create<SnippetStore>((set, get) => ({
   },
 
   toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
+  setSidebarWidth: (width) => {
+    const next = clampNum(width, 180, 340, DEFAULT_LAYOUT.sidebarWidth);
+    set({ sidebarWidth: next });
+    const s = get();
+    saveLayoutPrefs({
+      sidebarWidth: next,
+      listWidth: s.listWidth,
+      notesBottomHeight: s.notesBottomHeight,
+      notesSideWidth: s.notesSideWidth,
+      editorWidthMode: s.editorWidthMode,
+      editorMaxWidth: s.editorMaxWidth,
+      editorFontSize: s.editorFontSize,
+    });
+  },
+  setListWidth: (width) => {
+    const next = clampNum(width, 230, 440, DEFAULT_LAYOUT.listWidth);
+    set({ listWidth: next });
+    const s = get();
+    saveLayoutPrefs({
+      sidebarWidth: s.sidebarWidth,
+      listWidth: next,
+      notesBottomHeight: s.notesBottomHeight,
+      notesSideWidth: s.notesSideWidth,
+      editorWidthMode: s.editorWidthMode,
+      editorMaxWidth: s.editorMaxWidth,
+      editorFontSize: s.editorFontSize,
+    });
+  },
+  setNotesBottomHeight: (height) => {
+    const next = clampNum(height, 140, 440, DEFAULT_LAYOUT.notesBottomHeight);
+    set({ notesBottomHeight: next });
+    const s = get();
+    saveLayoutPrefs({
+      sidebarWidth: s.sidebarWidth,
+      listWidth: s.listWidth,
+      notesBottomHeight: next,
+      notesSideWidth: s.notesSideWidth,
+      editorWidthMode: s.editorWidthMode,
+      editorMaxWidth: s.editorMaxWidth,
+      editorFontSize: s.editorFontSize,
+    });
+  },
+  setNotesSideWidth: (width) => {
+    const next = clampNum(width, 240, 520, DEFAULT_LAYOUT.notesSideWidth);
+    set({ notesSideWidth: next });
+    const s = get();
+    saveLayoutPrefs({
+      sidebarWidth: s.sidebarWidth,
+      listWidth: s.listWidth,
+      notesBottomHeight: s.notesBottomHeight,
+      notesSideWidth: next,
+      editorWidthMode: s.editorWidthMode,
+      editorMaxWidth: s.editorMaxWidth,
+      editorFontSize: s.editorFontSize,
+    });
+  },
+  setEditorWidthMode: (editorWidthMode) => {
+    set({ editorWidthMode });
+    const s = get();
+    saveLayoutPrefs({
+      sidebarWidth: s.sidebarWidth,
+      listWidth: s.listWidth,
+      notesBottomHeight: s.notesBottomHeight,
+      notesSideWidth: s.notesSideWidth,
+      editorWidthMode,
+      editorMaxWidth: s.editorMaxWidth,
+      editorFontSize: s.editorFontSize,
+    });
+  },
+  setEditorMaxWidth: (width) => {
+    const next = clampNum(width, 680, 1440, DEFAULT_LAYOUT.editorMaxWidth);
+    set({ editorMaxWidth: next, editorWidthMode: "focused" });
+    const s = get();
+    saveLayoutPrefs({
+      sidebarWidth: s.sidebarWidth,
+      listWidth: s.listWidth,
+      notesBottomHeight: s.notesBottomHeight,
+      notesSideWidth: s.notesSideWidth,
+      editorWidthMode: "focused",
+      editorMaxWidth: next,
+      editorFontSize: s.editorFontSize,
+    });
+  },
+  setEditorFontSize: (size) => {
+    const next = clampNum(size, 11, 17, DEFAULT_LAYOUT.editorFontSize);
+    set({ editorFontSize: next });
+    const s = get();
+    saveLayoutPrefs({
+      sidebarWidth: s.sidebarWidth,
+      listWidth: s.listWidth,
+      notesBottomHeight: s.notesBottomHeight,
+      notesSideWidth: s.notesSideWidth,
+      editorWidthMode: s.editorWidthMode,
+      editorMaxWidth: s.editorMaxWidth,
+      editorFontSize: next,
+    });
+  },
+  setIsResizingPane: (isResizingPane) => set({ isResizingPane }),
+  resetLayout: () => {
+    set({ ...DEFAULT_LAYOUT });
+    saveLayoutPrefs({ ...DEFAULT_LAYOUT });
+    get().pushToast("Workspace layout reset to defaults");
+  },
   setNotesOpen: (notesOpen) => set({ notesOpen }),
   setNotesMode: (notesMode) => set({ notesMode }),
   setNotesLayout: (notesLayout) => set({ notesLayout }),

@@ -1,14 +1,23 @@
-import { useEffect, useState } from "react";
-import { ClipboardPaste, Code2, KeyRound, X, Zap } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { ClipboardPaste, Code2, Folder as FolderIcon, KeyRound, X, Zap } from "lucide-react";
 import { useSnippetStore } from "../store/useSnippetStore";
 import { api } from "../lib/ipc";
 import {
   LANGUAGES,
   detectLanguageFromFilename,
+  getLanguageDef,
   replaceFilenameExtension,
 } from "../lib/languages";
 import { AnimatedModal } from "./AnimatedModal";
+import { CustomSelect, type SelectOption } from "./CustomSelect";
 import type { ItemType } from "../types/snippet";
+
+const QUICK_LANG_OPTIONS: SelectOption[] = LANGUAGES.map((l) => ({
+  value: l.id,
+  label: l.label,
+  color: l.color,
+  badge: l.shortLabel,
+}));
 
 export function QuickCaptureModal() {
   const {
@@ -94,12 +103,23 @@ export function QuickCaptureModal() {
     setQuickCaptureOpen(false);
   };
 
+  const folderOptions: SelectOption[] = useMemo(
+    () => [
+      { value: "", label: "Uncategorized" },
+      ...folders.map((f) => ({ value: f.id, label: f.name })),
+    ],
+    [folders],
+  );
+
+  const activeLangDef = getLanguageDef(language);
+
   return (
     <AnimatedModal
       open={quickCaptureOpen}
       onClose={() => setQuickCaptureOpen(false)}
       ariaLabel="Quick Capture Snippet"
       maxWidthClass="max-w-[540px]"
+      overflowVisible
       onKeyDown={(e) => {
         if (e.key === "Escape") setQuickCaptureOpen(false);
         if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
@@ -168,31 +188,31 @@ export function QuickCaptureModal() {
             placeholder="Filename (e.g. main.rs)"
             className="h-8 px-2.5 rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] focus:border-[var(--accent)] text-[12px] text-[var(--text-primary)] outline-none ui-transition"
           />
-          <select
+          <CustomSelect
             value={language}
-            onChange={(e) => handleLanguageChange(e.target.value)}
-            className="h-8 px-2 rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] focus:border-[var(--accent)] text-[12px] text-[var(--text-primary)] outline-none ui-transition"
-          >
-            {LANGUAGES.map((l) => (
-              <option key={l.id} value={l.id} className="bg-[var(--bg-elevated)]">
-                {l.label}
-              </option>
-            ))}
-          </select>
-          <select
+            options={QUICK_LANG_OPTIONS}
+            onChange={handleLanguageChange}
+            ariaLabel="Quick capture language"
+            leadingDotColor={activeLangDef.color}
+            searchable
+            searchPlaceholder="Search language..."
+            size="md"
+            triggerClassName="w-full bg-[var(--bg-input)] border-[var(--border-hairline)] hover:border-[var(--border-strong)] text-[var(--text-primary)]"
+            menuClassName="w-[216px]"
+          />
+          <CustomSelect
             value={folderId}
-            onChange={(e) => setFolderId(e.target.value)}
-            className="h-8 px-2 rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] focus:border-[var(--accent)] text-[12px] text-[var(--text-primary)] outline-none ui-transition"
-          >
-            <option value="" className="bg-[var(--bg-elevated)]">
-              Uncategorized
-            </option>
-            {folders.map((f) => (
-              <option key={f.id} value={f.id} className="bg-[var(--bg-elevated)]">
-                {f.name}
-              </option>
-            ))}
-          </select>
+            options={folderOptions}
+            onChange={setFolderId}
+            ariaLabel="Quick capture folder"
+            leadingIcon={<FolderIcon size={12} strokeWidth={1.5} />}
+            searchable={folderOptions.length > 6}
+            searchPlaceholder="Find folder..."
+            align="right"
+            size="md"
+            triggerClassName="w-full bg-[var(--bg-input)] border-[var(--border-hairline)] hover:border-[var(--border-strong)] text-[var(--text-primary)]"
+            menuClassName="w-[196px]"
+          />
         </div>
 
         <textarea

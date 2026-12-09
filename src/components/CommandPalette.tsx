@@ -12,7 +12,9 @@ import {
   Moon,
   PanelLeft,
   Plus,
+  RotateCcw,
   Search,
+  SlidersHorizontal,
   Sun,
   Upload,
   Zap,
@@ -41,6 +43,7 @@ export function CommandPalette() {
     commandPaletteOpen,
     theme,
     notesOpen,
+    editorWidthMode,
     setCommandPaletteOpen,
     selectSnippet,
     setView,
@@ -49,6 +52,8 @@ export function CommandPalette() {
     requestNewFolder,
     toggleTheme,
     toggleSidebar,
+    setEditorWidthMode,
+    resetLayout,
     setNotesOpen,
     exportLibrary,
     importLibrary,
@@ -138,6 +143,28 @@ export function CommandPalette() {
         },
       },
       {
+        id: "toggle-workspace-width",
+        label:
+          editorWidthMode === "focused"
+            ? "Switch Workspace to Full Width"
+            : "Switch Workspace to Focused Width",
+        hint: "Adjust main editor column width",
+        icon: SlidersHorizontal,
+        run: () => {
+          setEditorWidthMode(editorWidthMode === "focused" ? "full" : "focused");
+          setCommandPaletteOpen(false);
+        },
+      },
+      {
+        id: "reset-layout",
+        label: "Reset Pane Proportions & Layout",
+        icon: RotateCcw,
+        run: () => {
+          resetLayout();
+          setCommandPaletteOpen(false);
+        },
+      },
+      {
         id: "export-json",
         label: "Export Library Backup (JSON)",
         icon: Download,
@@ -169,6 +196,7 @@ export function CommandPalette() {
     [
       theme,
       notesOpen,
+      editorWidthMode,
       setCommandPaletteOpen,
       createSnippet,
       createSecret,
@@ -176,6 +204,8 @@ export function CommandPalette() {
       setQuickCaptureOpen,
       toggleTheme,
       toggleSidebar,
+      setEditorWidthMode,
+      resetLayout,
       setNotesOpen,
       exportLibrary,
       importLibrary,

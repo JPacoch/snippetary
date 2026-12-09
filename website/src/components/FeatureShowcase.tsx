@@ -13,8 +13,15 @@ import {
   Zap,
 } from "lucide-react";
 import { DEMO_LANGUAGES, swapDemoExtension } from "../data/demoData";
+import { CustomSelect } from "./CustomSelect";
 
 type ShowcaseTab = "capture" | "secrets" | "palette" | "fragments";
+
+const SHOWCASE_LANG_OPTIONS = DEMO_LANGUAGES.map((l) => ({
+  value: l.id,
+  label: l.label,
+  color: l.color,
+}));
 
 export function FeatureShowcase() {
   const [activeTab, setActiveTab] = useState<ShowcaseTab>("capture");
@@ -50,9 +57,9 @@ export function FeatureShowcase() {
 
   return (
     <div className="space-y-6">
-      {/* Segmented Apple-style Tab Bar */}
+      {/* Segmented Apple-style Tab Bar (clean 2x2 grid on phones, inline strip on desktop) */}
       <div className="flex justify-center">
-        <div className="inline-flex flex-wrap justify-center items-center gap-1 p-1 rounded-xl bg-[var(--bg-sidebar)] border border-[var(--border-hairline)]">
+        <div className="w-full sm:w-auto grid grid-cols-2 sm:inline-flex items-center gap-1 p-1 rounded-xl bg-[var(--bg-sidebar)] border border-[var(--border-hairline)]">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -61,7 +68,7 @@ export function FeatureShowcase() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`pressable inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-[12.5px] cursor-pointer ${
+                className={`pressable inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-lg text-[12px] sm:text-[12.5px] cursor-pointer ${
                   active
                     ? "bg-[var(--bg-elevated)] text-[var(--text-primary)] font-medium border border-[var(--border-strong)] shadow-xs"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent"
@@ -72,7 +79,7 @@ export function FeatureShowcase() {
                   strokeWidth={1.6}
                   className={active ? "text-[var(--accent)]" : "text-[var(--text-muted)]"}
                 />
-                <span>{tab.label}</span>
+                <span className="truncate">{tab.label}</span>
               </button>
             );
           })}
@@ -82,7 +89,7 @@ export function FeatureShowcase() {
       {/* Interactive Stage Card */}
       <div
         key={activeTab}
-        className="anim-content-in rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-sidebar)] p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-[1fr_1.15fr] gap-8 items-center"
+        className="anim-content-in rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-sidebar)] p-4 sm:p-8 grid grid-cols-1 lg:grid-cols-[1fr_1.15fr] gap-6 sm:gap-8 items-center"
       >
         {activeTab === "capture" && (
           <>
@@ -99,8 +106,8 @@ export function FeatureShowcase() {
               </p>
             </div>
 
-            <div className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] overflow-hidden shadow-xl">
-              <div className="h-10 px-3.5 flex items-center justify-between border-b border-[var(--border-hairline)] bg-[var(--bg-sidebar)]">
+            <div className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] shadow-xl">
+              <div className="h-10 px-3.5 flex items-center justify-between border-b border-[var(--border-hairline)] bg-[var(--bg-sidebar)] rounded-t-xl">
                 <div className="flex items-center gap-2">
                   <Zap size={13.5} className="text-[var(--accent)]" />
                   <span className="text-[12.5px] font-medium text-[var(--text-primary)]">
@@ -148,7 +155,7 @@ export function FeatureShowcase() {
               </div>
 
               <div className="p-4 space-y-3">
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div>
                     <div className="text-[10.5px] text-[var(--text-muted)] mb-1">
                       Filename (updates live)
@@ -165,22 +172,18 @@ export function FeatureShowcase() {
                     <div className="text-[10.5px] text-[var(--text-muted)] mb-1">
                       Language
                     </div>
-                    <select
+                    <CustomSelect
                       value={capLang}
-                      onChange={(e) => {
-                        const next = e.target.value;
+                      options={SHOWCASE_LANG_OPTIONS}
+                      onChange={(next) => {
                         setCapLang(next);
                         setCapFilename((prev) => swapDemoExtension(prev, next));
                       }}
-                      aria-label="Quick capture demo language"
-                      className="w-full h-8 px-2 rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] text-[12px] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
-                    >
-                      {DEMO_LANGUAGES.map((l) => (
-                        <option key={l.id} value={l.id} className="bg-[var(--bg-elevated)]">
-                          {l.label}
-                        </option>
-                      ))}
-                    </select>
+                      ariaLabel="Quick capture demo language"
+                      size="sm"
+                      align="left"
+                      triggerClassName="w-full bg-[var(--bg-input)]"
+                    />
                   </div>
                 </div>
                 <div className="rounded-lg bg-[var(--bg-sidebar)] border border-[var(--border-hairline)] p-3 font-mono text-[11.5px] text-[var(--text-secondary)]">

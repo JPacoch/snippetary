@@ -17,9 +17,21 @@ import { useSnippetStore } from "../store/useSnippetStore";
 import { formatRelativeTime } from "../lib/format";
 import { getLanguageDef } from "../lib/languages";
 import { api } from "../lib/ipc";
+import { CustomSelect, type SelectOption } from "./CustomSelect";
 import type { SortBy } from "../types/snippet";
 
-export function SnippetList() {
+const SORT_OPTIONS: SelectOption[] = [
+  { value: "updated", label: "Updated" },
+  { value: "created", label: "Created" },
+  { value: "title", label: "Title A-Z" },
+  { value: "oldest", label: "Oldest" },
+];
+
+interface SnippetListProps {
+  widthPx: number;
+}
+
+export function SnippetList({ widthPx }: SnippetListProps) {
   const {
     snippets,
     folders,
@@ -96,6 +108,17 @@ export function SnippetList() {
     return Array.from(langs).sort();
   }, [snippets, activeLanguage]);
 
+  const languageOptions: SelectOption[] = useMemo(
+    () => [
+      { value: "all", label: "All Languages" },
+      ...availableLanguages.map((lang) => {
+        const def = getLanguageDef(lang);
+        return { value: lang, label: def.label, color: def.color, badge: def.shortLabel };
+      }),
+    ],
+    [availableLanguages],
+  );
+
   const handleQuickCopy = async (e: React.MouseEvent, snippetId: string, code: string) => {
     e.stopPropagation();
     await api.copyText(code);
@@ -106,7 +129,8 @@ export function SnippetList() {
 
   return (
     <section
-      className="w-[292px] shrink-0 h-full flex flex-col bg-[var(--bg-list)] border-r border-[var(--border-hairline)]"
+      style={{ width: `${widthPx}px` }}
+      className="shrink-0 h-full flex flex-col bg-[var(--bg-list)] border-r border-[var(--border-hairline)]"
       aria-label="Snippet list"
     >
       {/* Top Search Bar */}
@@ -181,36 +205,34 @@ export function SnippetList() {
           ) : snippets.length > 0 ? (
             <>
               {availableLanguages.length > 1 && (
-                <label className="relative flex items-center" title="Filter by language">
-                  <Filter size={11} strokeWidth={1.5} className="text-[var(--text-muted)] absolute left-1.5 pointer-events-none" />
-                  <select
-                    value={activeLanguage}
-                    onChange={(e) => void setLanguageFilter(e.target.value)}
-                    className="appearance-none bg-transparent hover:bg-[var(--bg-hover)] text-[11px] text-[var(--text-secondary)] pl-5 pr-2 py-0.5 rounded cursor-pointer outline-none ui-transition max-w-[82px] truncate"
-                  >
-                    <option value="all" className="bg-[var(--bg-elevated)]">All</option>
-                    {availableLanguages.map((lang) => (
-                      <option key={lang} value={lang} className="bg-[var(--bg-elevated)]">
-                        {getLanguageDef(lang).label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <CustomSelect
+                  value={activeLanguage}
+                  options={languageOptions}
+                  onChange={(v) => void setLanguageFilter(v)}
+                  ariaLabel="Filter by language"
+                  leadingIcon={<Filter size={11} strokeWidth={1.5} />}
+                  searchable={languageOptions.length > 6}
+                  searchPlaceholder="Filter language..."
+                  align="right"
+                  size="xs"
+                  triggerClassName="bg-transparent border-transparent hover:bg-[var(--bg-hover)] text-[var(--text-secondary)] max-w-[104px]"
+                  menuClassName="w-[180px]"
+                  title="Filter by language"
+                />
               )}
 
-              <label className="relative flex items-center" title="Sort snippets">
-                <ArrowUpDown size={11} strokeWidth={1.5} className="text-[var(--text-muted)] absolute left-1.5 pointer-events-none" />
-                <select
-                  value={sortBy}
-                  onChange={(e) => void setSortBy(e.target.value as SortBy)}
-                  className="appearance-none bg-transparent hover:bg-[var(--bg-hover)] text-[11px] text-[var(--text-secondary)] pl-5 pr-1.5 py-0.5 rounded cursor-pointer outline-none ui-transition"
-                >
-                  <option value="updated" className="bg-[var(--bg-elevated)]">Updated</option>
-                  <option value="created" className="bg-[var(--bg-elevated)]">Created</option>
-                  <option value="title" className="bg-[var(--bg-elevated)]">Title A–Z</option>
-                  <option value="oldest" className="bg-[var(--bg-elevated)]">Oldest</option>
-                </select>
-              </label>
+              <CustomSelect
+                value={sortBy}
+                options={SORT_OPTIONS}
+                onChange={(v) => void setSortBy(v as SortBy)}
+                ariaLabel="Sort snippets"
+                leadingIcon={<ArrowUpDown size={11} strokeWidth={1.5} />}
+                align="right"
+                size="xs"
+                triggerClassName="bg-transparent border-transparent hover:bg-[var(--bg-hover)] text-[var(--text-secondary)]"
+                menuClassName="w-[140px]"
+                title="Sort snippets"
+              />
             </>
           ) : null}
         </div>

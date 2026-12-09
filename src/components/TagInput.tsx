@@ -121,7 +121,7 @@ export function TagInput({ tags, allTags, disabled = false, onChange }: TagInput
           </div>
 
           {focused && (suggestions.length > 0 || inputValue.trim()) && (
-            <div className="anim-popover-in absolute left-0 top-full mt-1 w-48 rounded-lg glass-modal py-1 z-30">
+            <div className="anim-popover-in absolute left-0 top-full mt-1 w-48 rounded-lg menu-surface py-1 z-30">
               {suggestions.map((sug, i) => (
                 <button
                   key={sug.id}

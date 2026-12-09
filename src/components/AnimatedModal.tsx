@@ -6,6 +6,7 @@ interface AnimatedModalProps {
   align?: "top" | "center";
   ariaLabel: string;
   maxWidthClass?: string;
+  overflowVisible?: boolean;
   onKeyDown?: (e: React.KeyboardEvent) => void;
   children: ReactNode;
 }
@@ -16,6 +17,7 @@ export function AnimatedModal({
   align = "top",
   ariaLabel,
   maxWidthClass = "max-w-[560px]",
+  overflowVisible = false,
   onKeyDown,
   children,
 }: AnimatedModalProps) {
@@ -52,7 +54,9 @@ export function AnimatedModal({
         aria-modal="true"
         aria-label={ariaLabel}
         onKeyDown={onKeyDown}
-        className={`glass-modal w-full ${maxWidthClass} rounded-xl overflow-hidden flex flex-col ${
+        className={`glass-modal w-full ${maxWidthClass} rounded-xl ${
+          overflowVisible ? "overflow-visible" : "overflow-hidden"
+        } flex flex-col ${
           closing ? "anim-modal-out" : "anim-modal-in"
         }`}
       >
